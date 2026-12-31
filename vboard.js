@@ -381,7 +381,7 @@ function rPoints() {
 }
 // ---- popups ----
 // The first time you open the virtual boards: what they are, and joining.
-function showIntro() { if (ov || !(state.view === "virtual" || (state.view === "board" && window.EMBER_SIDE && window.EMBER_SIDE.onVirtual())) || st().intro) return; st().intro = true; V().keep(); openOverlay("vintro"); }
+function showIntro() { if (ov || !(state.view === "virtual" || (state.view === "board" && window.EMBER_SIDE && window.EMBER_SIDE.onVirtual())) || st().intro) return; st().intro = true; if (freeBoosts()) rew().seen = true; V().keep(); openOverlay("vintro"); }      // the intro shows the boosts, so no boosts pop-up after it
 function rIntro() {
   const tray = window.SOC_TRAY ? window.SOC_TRAY.tray("virtual", false, true) : "";
   $("#ovbody").innerHTML = `<div class="socpop narrow"><h2>Virtual boards</h2>${tray ? `<div class="introboosts"><b>Your boosts this season</b><div class="boostbig">${tray}</div></div>` : ""}<p>A rank ladder just for your <b>virtual cards</b>, separate from your real rank.</p>

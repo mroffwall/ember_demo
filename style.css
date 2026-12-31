@@ -257,7 +257,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .shelfhead h2,.cathead{font-size:1.1rem;margin:0}
 .cathead{margin:26px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
 .shelf{margin:14px 0 18px}
-.shelf h3{font-size:.95rem;margin:0}.shelf .why{color:var(--mute);font-size:.78rem;margin:2px 0 8px}
+.shelf h3{font-size:.95rem;margin:0}.shelfnext{margin-left:8px;color:var(--mute);font-size:.72rem;font-weight:600;white-space:nowrap}.shelf .why{color:var(--mute);font-size:.78rem;margin:2px 0 8px}
 .shelf .demo-tag{font-size:.68rem;border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:8px;color:var(--mute);vertical-align:middle;font-weight:400}
 .srow{display:grid;grid-auto-flow:column;grid-auto-columns:148px;gap:16px;overflow-x:auto;padding:30px 32px 32px;margin:-20px -32px -18px;scroll-snap-type:x proximity;scroll-padding-inline:32px}
 .srow .card{scroll-snap-align:start}
@@ -630,7 +630,7 @@ input[type=number]{-moz-appearance:textfield}
 @media (min-width:560px){.filters:not(.pfind){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .garow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:12px}
 .ctl{padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--ctl-bg);color:var(--ink);font:inherit;font-size:.86rem;cursor:pointer}.ctl.danger{color:var(--k-buttons-ef8d7c, #ef8d7c)}.ctl:disabled,.seg button:disabled{opacity:.45;cursor:default}
-.checks{display:flex;gap:10px 24px;flex-wrap:wrap;margin:0 0 12px}.checks .toggle{min-height:32px}
+.checks{display:flex;gap:10px 24px;flex-wrap:wrap;margin:0 0 12px}.checks .toggle{min-height:32px}.demoall{display:inline-flex;align-items:center;gap:6px}.demoall[hidden]{display:none}
 .filters .yrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nform .yrs input[type=number]{width:100%}.filters .primary{min-height:42px;border-radius:10px}
 #priceSum .seg{margin:12px 0 0}.socq{min-height:42px}
 .filters.nform{grid-template-columns:repeat(2,minmax(0,1fr))!important}.nform>[data-nf=make]:has(+.yrs){grid-column:1/-1}

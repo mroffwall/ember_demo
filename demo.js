@@ -47,7 +47,7 @@ window.EMBER_DEMO = (function () {
     team:{ pts:338 },      // Silver, halfway to Gold (team points: Silver 175, Gold 500)
     starterPacks:7,
     mainCar:"r-277bb4c36a",      // first car on Main: Mercedes-Benz 500 E, Car Culture Canyon Warriors chase HKC57 (black, 0/5)
-    wishlist:["r-277bb4c36a", "r-c77692c90e"],      // the 500 E chase and the CLK-GTR (Boulevard premium JDJ27, Metalflake Silver)
+    wishlist:["r-277bb4c36a", "r-c77692c90e", "r-2025e79438"],      // the 500 E chase, the CLK-GTR (Boulevard premium JDJ27, Metalflake Silver), the gold Skyline chase (Car Culture Aerostyles JKF36)
     myTeam:"benz",
     teams:{
       benz:{ name:"Benz NA", logo:10, join:"request", blurb:"Mercedes-Benz fans. In the rankings, anything goes.", rule:{ makes:["Mercedes-Benz"] }, leader:"offwall", people:["offwall", "dev", "maya", "kai", "rosa", "theo"] },
@@ -58,7 +58,7 @@ window.EMBER_DEMO = (function () {
     alerts:[ { make:"Mercedes-Benz", from:1970, to:2010 }, { make:"Porsche", from:1970, to:2010 }, { make:"BMW", from:1980, to:2000 } ]
   };
   // A made-up friend's garage, built from yours: they share some of your cars, and swap the rest for cars from the same year and line.
-  let sib = null, extra = null;
+  let sib = null, extra = null, cool = null;
   D.garage = p => {
     if (p.id === "offwall") return { g:MINE.map(id => byId[id]).filter(Boolean), w:[] };
     if (!sib) { sib = {}; extra = [];
@@ -72,6 +72,13 @@ window.EMBER_DEMO = (function () {
       else { const l = sib[c.year + "|" + c.productLine]; add(l ? l[Math.floor(h32(p.id + ":" + i, p.seed + 2) * l.length)] : c); } });
     const n = Math.floor(h32(p.id, 13) * 4);       // 0 to 3 special cars
     for (let i = 0; i < n && extra.length; i++) add(extra[Math.floor(h32(p.id + "x" + i, p.seed) * extra.length)]);
+    // Benz NA teammates (not Mr_Offwall): 8 to 15 Mercedes-Benz each, mostly premiums, TH, STH and chases, plus 2 to 4 standout cars from other makes.
+    if (D.teams.benz.people.includes(p.id) && p.id !== "offwall") {
+      if (!cool) { const ok = c => !c.special.includes("prototype") && !c.unconfirmed, merc = CATALOG.filter(c => ok(c) && c.make === "Mercedes-Benz"), top = c => c.dia >= 2 || c.special.length > 0;
+        cool = { merc:merc.filter(top), plain:merc.filter(c => !top(c)), other:CATALOG.filter(c => ok(c) && c.make !== "Mercedes-Benz" && c.make !== "Fantasy" && c.dia >= 2.5 && c.dia <= 4.5) }; }
+      const pick = (list, k, salt) => { for (let i = 0; i < k && list.length; i++) add(list[Math.floor(h32(p.id + salt + i, p.seed + 5) * list.length)]); };
+      pick(cool.merc, 5 + Math.floor(h32(p.id, 21) * 6), "mc"); pick(cool.plain, 3 + Math.floor(h32(p.id, 22) * 3), "mp"); pick(cool.other, 2 + Math.floor(h32(p.id, 23) * 3), "ot");
+    }
     return { g:[...got.values()], w:[] };
   };
   // Made-up players get handle names, not people's names.

@@ -767,7 +767,7 @@ function rBoosts() {
 const myBoostsBtn = () => Q().rew().boosts > 0 && now() < Q().rew().until ? `<button class="pill-btn primary myboosts" data-ssn="boosts">My boosts: ${boostsLeft()} left</button>` : "";
 // The first time Solo or Team is opened: what that board is, and joining the season.
 const introDue = () => (UI.page === "solo" || UI.page === "team") && !(st().intro || {})[UI.page];
-function showIntro() { if (ov || state.view !== "board" || !introDue()) return; const scope = UI.page; st().intro = { ...st().intro, [scope]:true }; store(); openOverlay("ssnintro", scope); }
+function showIntro() { if (ov || state.view !== "board" || !introDue()) return; const scope = UI.page; st().intro = { ...st().intro, [scope]:true }; if (scope === "solo" && boostsWaiting()) Q().rew().seen = true; store(); openOverlay("ssnintro", scope); }      // the intro shows the boosts, so no boosts pop-up after it
 function rIntro(scope) {
   const team = scope === "team", lad = L(scope), can = !!lad && !inSeason(lad) && (!team || (roleNow() === "leader" && worthJoining()));
   const tray = window.SOC_TRAY ? window.SOC_TRAY.tray(scope, false, true) : "";

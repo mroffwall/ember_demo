@@ -748,8 +748,15 @@ function shelvesFor() {
   }
   add("Trending now", `Getting a burst of hype · ${HOT}`, often(CATALOG.filter(c => pool(c) && heatOf(c).surge).map(c => [c, heatOf(c).surgeRatio]).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, SHELF_MAX * 4)), true);
   add("Most wanted", `Biggest flames: most wishlists and likes · ${HOT}`, often(hottest(CATALOG.filter(c => pool(c) && c.year >= THIS_YEAR - 2), SHELF_MAX * 4)), true);
+  out.forEach(s => { s.next = s.why.includes(NEW) ? "day" : s.why.includes(HOT) ? "hot" : ""; });      // which countdown the shelf shows (Finish the set changes only with your cars)
   return out;
 }
+// The countdown next to a shelf's title: daily shelves change at midnight, the hype and heat ones every HOT_HOURS.
+const nextAt = k => { if (k === "hot") return (hotSlot() + 1) * HOT_HOURS * 36e5; const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); };
+const nextText = k => { const m = Math.max(1, Math.ceil((nextAt(k) - Date.now()) / 6e4)), h = Math.floor(m / 60); return `New in ${h ? `${h}h ${m % 60}m` : `${m}m`}`; };
+let shelfSlots = "";
+setInterval(() => { const now = daySlot() + ":" + hotSlot(); if (shelfSlots && now !== shelfSlots && state.view === "catalog") rShelves(); shelfSlots = now;
+  document.querySelectorAll("#shelves [data-next]").forEach(e => { e.textContent = nextText(e.dataset.next); }); }, 30000);
 function rShelves() {
   $("#shelfToggle").textContent = state.shelvesOn === false ? "Show" : "Hide";
   if (state.shelvesOn === false) { $("#shelves").innerHTML = ""; shelfKey = ""; return; }
@@ -757,7 +764,7 @@ function rShelves() {
   const key = JSON.stringify([coll.active, garage().items, hype.votes, daySlot(), hotSlot(), T && T.mine(), X && X.myIds(), X && X.st().friends]);
   if (key === shelfKey) return;                                  // rebuild when your cars, team or groups change, or time moves on
   shelfKey = key;
-  $("#shelves").innerHTML = shelvesFor().map(s => `<section class="shelf"><h3>${esc(s.title)}${s.demo ? '<span class="demo-tag">demo</span>' : ""}</h3>
+  $("#shelves").innerHTML = shelvesFor().map(s => `<section class="shelf"><h3>${esc(s.title)}${s.demo ? '<span class="demo-tag">demo</span>' : ""}${s.next ? `<span class="shelfnext" data-next="${s.next}">${nextText(s.next)}</span>` : ""}</h3>
     <div class="srow">${s.cars.map(c => `<div class="slz" data-lazy="${c.id}"></div>`).join("")}</div></section>`).join("");
   lazyShelves();
 }
@@ -875,6 +882,7 @@ function rCollection() {
   $("[data-gt]").parentElement.hidden = virtual || badges; $("#autoSync").closest(".checks").hidden = virtual || badges;
   $('#colSort option[value="verified"]').hidden = virtual;
   $("#autoSync").checked = net().sync;
+  const va = $("#demoVerifyAll"); if (va) { const left = Object.values(garage().items).filter(it => it.status === "garage" && !it.verified).length; va.disabled = !left; va.textContent = left ? `Verify all (${left})` : "All verified"; va.parentElement.hidden = online; }
   ["#garageSel", "#newGarage", "#delGarage", "#verifiedBox", "#needBox"].forEach(s => { $(s).hidden = online || virtual || badges; }); if (online || virtual || badges) $("#newForm").hidden = true;
   $("#garageSel").parentElement.hidden = online || virtual || badges;
   $("#colNote").hidden = !online; $("#colOff").innerHTML = "";
@@ -1429,6 +1437,11 @@ document.addEventListener("keydown", e => {
 $("#garageSel").addEventListener("change", e => { coll.active = e.target.value; save(); render(); });
 $("#needOnly").addEventListener("change", e => { needOnly = e.target.checked; rCollection(); });
 $("#autoSync").addEventListener("change", e => { setSync(e.target.checked); save(); render(); });
+// DEMO only: "Verify all" next to Auto-sync marks every car in this garage verified, with no photos (like Demo verify on one car).
+if (window.EMBER_DEMO) {
+  $("#autoSync").closest(".toggle").insertAdjacentHTML("afterend", `<span class="demoall"><button type="button" class="pill-btn sm" id="demoVerifyAll">Verify all</button>${window.SOC_INFO ? SOC_INFO.btn("Demo only. Marks every car in this garage verified, with no photos, so you can try the boards. The real app needs a photo of each car.") : ""}</span>`);
+  $("#demoVerifyAll").addEventListener("click", () => { const t = Date.now(); Object.entries(garage().items).forEach(([id, it]) => { if (it.status !== "garage" || it.verified) return; it.verified = true; it.verifiedAt = t; if (window.SOC_SEASON) window.SOC_SEASON.saw(id); }); save(); render(); });
+}
 $("#colQ").addEventListener("input", debounce(e => { colQ = $("#colQ").value; rCollection(); }, 120));
 ["Sort", "Special", "Type"].forEach(k => $(`#col${k}`).addEventListener("change", e => { if (k === "Sort") colSort = e.target.value; else if (k === "Special") colSpecial = e.target.value; else colType = e.target.value; rCollection(); }));
 ["Make", "Kind", "Color", "Year"].forEach(k => $(`#col${k}`).addEventListener("change", e => { const v = e.target.value; if (k === "Make") colMake = v; else if (k === "Kind") colKind = v; else if (k === "Color") colColor = v; else colYear = v; rCollection(); }));
