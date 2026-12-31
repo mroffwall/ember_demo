@@ -55,7 +55,7 @@ window.EMBER_DEMO = (function () {
       rats:{ name:"Track Rats", logo:13, join:"open", blurb:"Our collection is track cars only. In the rankings, anything goes.", rule:{ bodies:["Race car"] }, leader:"sth_sam", people:["ivy", "redline_ron", "jdm_jun", "muscle_mo", "sth_sam", "euro_elle", "pegs_pat"] }
     },
     social:() => ({ groups:{ german:{ role:"member", joined:Date.now() - 20 * DAY } }, pins:["german"] }),
-    alerts:[ { make:"Mercedes-Benz", from:1970, to:2010 }, { make:"Porsche", from:1970, to:2010 }, { make:"BMW", from:1980, to:1990 } ]
+    alerts:[ { make:"Mercedes-Benz", from:1970, to:2010 }, { make:"Porsche", from:1970, to:2010 }, { make:"BMW", from:1980, to:2000 } ]
   };
   // A made-up friend's garage, built from yours: they share some of your cars, and swap the rest for cars from the same year and line.
   let sib = null, extra = null;
@@ -87,5 +87,18 @@ window.EMBER_DEMO = (function () {
     members:[ { id:"offwall", role:"leader", pinned:true, days:120 }, { id:"dev", role:"co", pinned:false, days:110 }, { id:"maya", role:"member", pinned:false, days:80 }, { id:"euro_elle", role:"member", pinned:false, days:45 } ] });
   data.ACHIEVEMENTS = data.ACHIEVEMENTS || [];
   document.documentElement.classList.add("demo");
+  // Updates: when the site has a newer build (version.json, written by make_demo.py), ask whether to load it. Saved cars and progress stay.
+  // Checked a few seconds after opening and each time they come back to the app. A "Cancel" waits until that build's next check.
+  (function () {
+    const mine = window.EMBER_BUILD; let asked = ""; if (!mine) return;
+    async function check() {
+      try { const r = await fetch("./version.json?t=" + Date.now(), { cache:"no-store" }); if (!r.ok) return; const v = (await r.json()).v;
+        if (!v || v === mine || v === asked || typeof askConfirm !== "function") return; asked = v;
+        askConfirm({ safe:true, ok:"Update", title:"Update ready", text:"A new version of the demo is ready. Your cars and progress stay.", run:() => location.replace("./index.html?u=" + v) });
+      } catch (e) {}
+    }
+    addEventListener("load", () => setTimeout(check, 4000));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { asked = ""; check(); } });
+  })();
   return D;
 })();
