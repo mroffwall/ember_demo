@@ -17,7 +17,6 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);height:100%}
-html.phoneview,html.phoneview body{overscroll-behavior:none}
 html.innerscroll{height:100%;overflow:hidden}html.innerscroll body{height:100%;overflow-y:auto;overflow-x:hidden}      /* phones: see the script at the top of index.html */      /* iPhone view only: no white above the page */
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
