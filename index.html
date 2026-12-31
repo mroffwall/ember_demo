@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#181614">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Project Ember (Demo)</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<meta name="theme-color" content="#14110f">
+<style>/* loading screen: shows at once, while the catalog loads. Look: --boot-* in the dev editor (Look > Loading screen). */
+:root{--boot-bg:var(--bg,#181614);--boot-ink:var(--ink,#ebe4dc);--boot-accent:var(--ember,#e5803c);--boot-size:1.35rem}
+#boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--boot-bg,#181614);transition:opacity .3s ease}
+#boot.gone{opacity:0;pointer-events:none}#boot[hidden]{display:none}
+#boot .bootin{display:flex;flex-direction:column;align-items:center;gap:18px;color:var(--boot-ink,#ebe4dc);font:700 var(--boot-size,1.35rem)/1.2 var(--font-main,system-ui,-apple-system,sans-serif)}
+#boot .bootart{width:64px;height:64px;display:block;animation:bootpulse 1.4s ease-in-out infinite}
+#boot .bootart img{width:100%;height:100%;object-fit:contain}
+#boot .bootbar{width:140px;height:4px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--boot-accent,#e5803c) 20%,transparent)}
+#boot .bootbar i{display:block;width:40%;height:100%;border-radius:inherit;background:var(--boot-accent,#e5803c);animation:bootrun 1.1s ease-in-out infinite}
+@keyframes bootrun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes bootpulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+@media (prefers-reduced-motion:reduce){#boot .bootart,#boot .bootbar i{animation:none}}
+</style>
+<link rel="stylesheet" href="./style.css?v=12310010">
+<link rel="stylesheet" href="./social/social.css?v=12310010">
+<link rel="stylesheet" href="./ui.css?v=12310010"><!-- one look for the whole app: take this line out to go back -->
+<link rel="stylesheet" href="./theme.css?v=12310010"><!-- your look from the dev editor: loaded last so it wins -->
+</head>
+<body>
+<script>/* iPhone view (phone.html): Safari shows white when a page in a frame is pulled past its top, so no pull-past there */ if (/[?&]phone=1/.test(location.search)) document.documentElement.classList.add("phoneview");</script>
+<div id="boot" aria-hidden="true"><div class="bootin">
+  <span class="bootart"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><defs><radialGradient id="bootglow"><stop offset="0" stop-color="#e5803c" stop-opacity=".45"/><stop offset="1" stop-color="#e5803c" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#bootglow)"/><path d="M32 12.1 46.6 32 32 51.6 17.4 32z" fill="#e86424"/><path d="M32 24.4 39.6 35.5 32 45.9 24.4 35.5z" fill="#fdb44b"/></svg></span>
+  <span>Project Ember</span><span class="bootbar"><i></i></span>
+</div></div>
+<script>/* the app icon's diamond (demo_build/icon-512.png). Own art: put assets/loading/logo.png in the project and it replaces it */
+(function () { var i = new Image(); i.onload = function () { var a = document.querySelector("#boot .bootart"); if (a) { a.innerHTML = ""; a.appendChild(i); } }; i.src = "./assets/loading/logo.png"; })();
+window.addEventListener("error", function () { var b = document.getElementById("boot"); if (b) b.remove(); });      // never stuck on the loading screen
+setTimeout(function () { var b = document.getElementById("boot"); if (b) b.remove(); }, 20000);
+</script>
+<header class="top">
+  <strong class="brand">Project Ember <small>(Demo)</small></strong>
+  <nav class="nav" id="nav" aria-label="Main">
+    <button data-view="catalog"><span class="lg">Catalog</span><span class="sh">Catalog</span></button>
+    <button data-view="collection"><span class="lg">Collection</span><span class="sh">Garage</span></button>
+    <button data-view="main"><span class="lg">Main</span><span class="sh">Main</span></button>
+    <button data-view="social"><span class="lg">Social</span><span class="sh">Social</span></button>
+    <button data-view="board"><span class="lg">Leaderboard</span><span class="sh">Board</span></button>
+  </nav>
+</header>
+
+<div class="box" id="loadErr" role="alert" hidden style="margin:24px;color:var(--ink)"><b>The catalog didn't load</b>
+  <p>No cars were found, so the catalog is empty. Make sure <code>catalog.js</code> is in the same folder as <code>index.html</code> (run <code>python database/scripts/export_catalog.py</code> to create it) and open <code>index.html</code> directly from that folder in your browser. Some preview panes can't load a second file.</p></div>
+<div class="box" id="saveErr" role="alert" hidden style="margin:16px;color:var(--ink)"><b>Your changes aren't being saved</b>
+  <p>This device is out of space for Ember, or private browsing is on. Free up some space, then change something to try again.</p></div>
+<main>
+  <section class="view" data-view="price" aria-label="Price Check">
+    <button class="backbtn" data-back>&lsaquo; Back</button>
+    <div class="pricehead"><h2 class="pagehead">Price Check</h2><button class="pill-btn primary" data-scan>Scan a car</button></div>
+    <div id="pricePane">
+      <div class="seg wide">
+        <button data-ps="collection">Collection</button>
+        <button data-ps="wishlist">Wishlist</button>
+        <button data-ps="catalog">Full catalog</button>
+      </div>
+      <div class="filters pfind"><input type="search" id="priceQ" placeholder="Search a car" aria-label="Search cars to price"><select id="priceSort" aria-label="Sort prices"><option value="value">Highest value first</option><option value="popular">Popular (heat)</option><option value="name">Name A-Z</option><option value="year">Newest first</option></select></div>
+      <div id="priceOne"></div>
+      <div class="box" id="priceSum"></div>
+      <p class="muted pnote">A rough guide, not market value. Don't buy or sell on it.<span id="priceNoteI"></span></p>
+      <div id="priceRows"></div>
+    </div>
+  </section>
+
+  <section class="view" data-view="main" aria-label="Main">
+    <div id="mainBody"></div>
+  </section>
+
+  <section class="view" data-view="catalog" aria-label="Catalog">
+    <div class="shelfhead"><h2>For you</h2><button class="pill-btn" id="shelfToggle"></button></div>
+    <div id="shelves"></div>
+    <h2 class="cathead">Full catalog</h2>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search casting, make, color, mini-set" aria-label="Search catalog">
+      <select id="fBrand" aria-label="Brand"><option value="">All brands</option></select>
+      <select id="fMake" aria-label="Make"><option value="">All makes</option></select>
+      <select id="fModel" aria-label="Model" hidden><option value="">All models</option></select>
+      <select id="fColor" aria-label="Color family"><option value="">All colors</option></select>
+      <select id="fBody" aria-label="Body type"><option value="">All body types</option></select>
+      <select id="fYear" aria-label="Diecast release year (when the diecast was made)"><option value="">All release years</option></select>
+      <select id="fSort" aria-label="Sort">
+        <option value="">Sort: random mix</option>
+        <option value="yearNew">Year, newest first</option>
+        <option value="yearOld">Year, oldest first</option>
+        <option value="case">Year, then case</option>
+        <option value="heat">Heat: hottest first</option>
+        <option value="surge">Surge: rising fastest</option>
+        <option value="hunt">Hunt: hardest to find</option>
+        <option value="value">Price: highest first</option>
+        <option value="rare">Rarity: high to low</option>
+        <option value="rareLow">Rarity: low to high</option>
+        <option value="name">Name A-Z</option>
+      </select>
+    </div>
+    <div class="filters" id="moreFilters" hidden>
+      <select id="fRarity" aria-label="Special"><option value="">All cars</option></select>
+      <select id="fDia" aria-label="Rarity in diamonds"><option value="">Any rarity</option></select>
+      <select id="fLine" aria-label="Line"><option value="">All lines</option></select>
+      <select id="fFinish" aria-label="Finish"><option value="">All finishes</option></select>
+      <select id="fCarDec" aria-label="Model year (when the vehicle came out, not the diecast)"><option value="">All model years</option></select>
+      <select id="fCase" aria-label="Case"><option value="">All cases</option></select>
+      <select id="fPic" aria-label="Card picture" hidden><option value="">Any picture</option><option value="none">Needs its own picture</option><option value="own">Has its own picture</option></select>
+      <select id="fGroup" aria-label="Mini-set group"><option value="">All mini-sets</option></select>
+      <select id="fMini" aria-label="Mini-set" hidden></select>
+    </div>
+    <div class="seg wide">
+      <button id="fMore" aria-pressed="false" aria-controls="moreFilters">More filters</button>
+      <button id="fShuffle" title="New random mix">Shuffle</button>
+      <button id="fReset">Reset</button>
+    </div>
+    <p class="count tally" id="catCount" aria-live="polite"></p>
+    <div class="pager" hidden></div>
+    <div class="grid" id="catGrid"></div>
+    <div class="pager" hidden></div>
+  </section>
+
+  <section class="view" data-view="collection" aria-label="Collection">
+    <div id="garagePane">
+      <div class="seg wide">
+        <button data-gmode="offline">Offline</button>
+        <button data-gmode="online">Online</button>
+        <button data-gmode="virtual">Virtual</button>
+        <button data-gmode="sets">Sets</button>
+        <button data-gmode="badges">Badges</button>
+      </div>
+      <div class="garow">
+        <select id="garageSel" aria-label="Garage"></select>
+        <button class="ctl" id="newGarage">New</button>
+        <button class="ctl danger" id="delGarage">Delete</button>
+      </div>
+      <div class="garow" id="newForm" hidden>
+        <input type="text" id="gName" maxlength="24" placeholder="Garage name" aria-label="New garage name">
+        <button class="ctl" id="createGarage">Create</button>
+      </div>
+      <div class="seg wide">
+        <button data-gt="garage">Real collection</button>
+        <button data-gt="wishlist">Wishlist</button>
+      </div>
+      <button class="gvalue" id="colValue" hidden></button>
+      <div class="filters three"><input type="search" id="colQ" placeholder="Search your cars" aria-label="Search your cars">
+        <select id="colSort" aria-label="Sort your cars"><option value="">Sort: order added</option><option value="value">Price: highest first</option><option value="new">Newest release</option><option value="verified">Recently verified</option><option value="rare">Rarity: high to low</option><option value="special">STH, TH and Chase first</option><option value="type">Type: grouped</option><option value="name">Name A-Z</option></select>
+        <select id="colSpecial" aria-label="Show only"></select>
+        <select id="colType" aria-label="Type"></select></div>
+      <div class="filters" id="colMore" hidden>
+        <select id="colBrand" aria-label="Brand"></select>
+        <select id="colMake" aria-label="Make"></select>
+        <select id="colKind" aria-label="Loose or carded"></select>
+        <select id="colColor" aria-label="Color family"></select>
+        <select id="colYear" aria-label="Diecast release year"></select>
+      </div>
+      <div class="seg wide">
+        <button id="colMoreBtn" aria-pressed="false" aria-controls="colMore">More filters</button>
+        <button id="colReset">Reset</button>
+      </div>
+      <div class="checks">
+        <label class="toggle" id="verifiedBox"><input type="checkbox" id="verifiedOnly"><span>Verified only</span></label>
+        <label class="toggle" id="needBox" hidden><input type="checkbox" id="needOnly"><span id="needN">Needs a picture</span></label>
+        <label class="toggle"><input type="checkbox" id="autoSync"><span>Auto-sync</span></label>
+      </div>
+      <div class="countrow"><p class="count" id="colCount" aria-live="polite"></p><span id="colJump"></span></div>
+      <p class="muted" id="colNote" hidden></p>
+      <div class="grid" id="colGrid"></div>
+      <div id="colOff"></div>
+    </div>
+  </section>
+
+  <section class="view" data-view="social" aria-label="Social">
+    <div class="soc" id="socRoot"></div>
+  </section>
+
+  <section class="view" data-view="board" aria-label="Leaderboard">
+    <div id="boardSide"></div>
+    <div class="soc" id="boardRoot"></div>
+    <div id="vbRoot" hidden></div>
+    <button class="linkbtn" id="boardSplit"></button>
+  </section>
+
+  <section class="view" data-view="virtual" aria-label="Virtual">
+    <button class="backbtn" data-back>&lsaquo; Back</button>
+    <h2 class="pagehead">Virtual</h2>
+    <div id="virtRoot"></div>
+  </section>
+
+  <section class="view" data-view="news" aria-label="News">
+    <div class="pricehead"><h2 class="pagehead">News</h2><button class="pill-btn" data-newsclose>Close</button></div>
+    <div id="newsBody"></div>
+  </section>
+</main>
+<button class="cmpchip" id="cmpChip" hidden aria-label="Open compare"></button>
+<div class="overlay" id="overlay" hidden>
+  <div class="ovwrap" id="ovwrap" role="dialog" aria-modal="true" aria-label="Car details">
+    <button class="ovx" id="ovx" aria-label="Close">&times;</button>
+    <div class="ovbox" id="ovbox"><div id="ovbody"></div></div>
+  </div>
+</div>
+<footer class="foot">Unofficial fan project. Not affiliated with Mattel, Hot Wheels, Matchbox or any automaker.<br>
+Catalog data from the <a href="https://hotwheels.fandom.com/" target="_blank" rel="noopener">Hot Wheels Wiki</a> and the <a href="https://matchbox.fandom.com/" target="_blank" rel="noopener">Matchbox Cars Wiki</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA</a>. Mainline case letters from <a href="https://164custom.com/" target="_blank" rel="noopener">164custom.com</a>. This is a private demo. Card photos are the wiki's and load from there.</footer>
+<script src="./assets/art-list.js?v=12310010"></script>
+<script src="./catalog.js?v=12310010"></script>
+<script src="./catalog-matchbox.js?v=12310010" onerror="0"></script>
+<script src="./miniset-groups.js?v=12310010"></script>
+<script src="./miniset-info.js?v=12310010"></script>
+<script src="./heat-art.js?v=12310010"></script>
+<script src="./theme.js?v=12310010"></script><!-- dev editor: flame and diamond colors -->
+<script src="./text-swap.js?v=12310010"></script><!-- dev editor: your own wording (Text tab) -->
+<script src="./social/social-data.js?v=12310010"></script>
+<script src="./demo.js?v=12310010"></script>
+<script src="./social/social-core.js?v=12310010"></script>
+<script src="./social/chat-safe.js?v=12310010"></script>
+<script src="./social/social.js?v=12310010"></script>
+<script src="./social/boards.js?v=12310010"></script>
+<script src="./social/season-plan.js?v=12310010"></script>
+<script src="./social/season.js?v=12310010"></script>
+<script src="./social/quests.js?v=12310010"></script>
+<script src="./social/boost-tray.js?v=12310010"></script>
+<script src="./social/pick-tile.js?v=12310010"></script>
+<script src="./social/teams.js?v=12310010"></script>
+<script src="./social/profile.js?v=12310010"></script>
+<script src="./models.js?v=12310010"></script>
+<script src="./news.js?v=12310010"></script>
+<script src="./msrp.js?v=12310010"></script>
+<script src="./my-photos/price-index.js?v=12310010" onerror="0"></script>
+<script src="./price-rate.js?v=12310010"></script>
+<script src="./price.js?v=12310010"></script>
+<script src="./colors.js?v=12310010"></script>
+<script src="./wheels.js?v=12310010"></script>
+<script src="./loose.js?v=12310010"></script>
+<script src="./scan.js?v=12310010"></script>
+<script src="./verify.js?v=12310010"></script>
+<script src="./virtual.js?v=12310010"></script>
+<script src="./vboard.js?v=12310010"></script>
+<script src="./sets.js?v=12310010"></script>
+<script src="./look.js?v=12310010"></script>
+<script src="./boardside.js?v=12310010"></script>
+<script src="./my-cars.js?v=12310010"></script>
+<script src="./search.js?v=12310010"></script>
+<script src="./backup.js?v=12310010"></script>
+<script src="./app.js?v=12310010"></script>
+<script src="./phone-btn.js?v=12310010"></script><!-- iPhone view button, only on a computer (phone.html) -->
+</body>
+</html>

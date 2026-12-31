@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- PLACEHOLDER logo 17. Replace this file with your own drawing (see README.txt in this folder). -->
+<g fill="hsl(110 62% 52%)" stroke="hsl(110 70% 24%)" stroke-width="8" stroke-linejoin="round"><path d="M128 24 L232 128 L128 232 L24 128 Z M128 78 L78 128 L128 178 L178 128 Z" fill-rule="evenodd"/></g>
+<text x="128" y="148" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="72" fill="#fff" stroke="hsl(110 70% 20%)" stroke-width="3" paint-order="stroke">17</text>
+</svg>

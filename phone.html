@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Ember · iPhone view</title>
+<!-- iPhone view (for you while building): the real app inside an iPhone-sized screen. Opened by the phone button next to the app's name (phone-btn.js). Not linked anywhere players see. -->
+<style>
+  :root{color-scheme:dark;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+  html,body{margin:0;height:100%;background:#101011;color:#e8e9ec}
+  .bar{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:#1b1c1f;border-bottom:1px solid #2e3035}
+  .bar b{font-size:14px;white-space:nowrap}.bar b span{color:#9a9da6;font-weight:400}
+  .grow{flex:1}
+  button,select{font:inherit;color:inherit;background:#26282d;border:1px solid #3a3c43;border-radius:7px;padding:5px 10px;cursor:pointer}
+  button:hover,select:hover{border-color:#55585f}
+  .back{background:#e5803c;border-color:#e5803c;color:#1b120a;font-weight:600}
+  .stage{height:calc(100% - 48px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .phone{flex:none;position:relative;padding:12px;border-radius:56px;background:#050506;box-shadow:0 0 0 2px #2b2d31,0 0 0 6px #17181a,0 24px 70px rgba(0,0,0,.7);transform-origin:center}
+  .phone iframe{display:block;border:0;border-radius:44px;background:#181614}
+  .phone.se{border-radius:38px;padding:58px 12px 62px}.phone.se iframe{border-radius:4px}
+  .phone.se::after{content:"";position:absolute;left:50%;bottom:12px;width:40px;height:40px;margin-left:-20px;border-radius:50%;border:2px solid #2b2d31}
+  .size{position:fixed;bottom:8px;left:0;right:0;text-align:center;color:#9a9da6;font-size:11px;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Project Ember <span>iPhone view</span></b>
+  <select id="model" aria-label="Which iPhone">
+    <option value="375x667">iPhone SE · 375 × 667</option>
+    <option value="375x812:x">iPhone X, XS, 11 Pro · 375 × 812</option>
+    <option value="375x812">iPhone 13 mini · 375 × 812</option>
+    <option value="393x852" selected>iPhone 15, 16 · 393 × 852</option>
+    <option value="402x874">iPhone 16 Pro · 402 × 874</option>
+    <option value="430x932">iPhone 15, 16 Plus and Pro Max · 430 × 932</option>
+  </select>
+  <button id="reload" title="Reload the app">⟳ Reload</button>
+  <span class="grow"></span>
+  <button class="back" id="back">Back to the normal view</button>
+</div>
+<div class="stage" id="stage"><div class="phone" id="phone"><iframe id="app" title="The Ember app" src="./index.html?phone=1"></iframe></div></div>
+<p class="size" id="size"></p>
+<script>
+(function () {
+  const KEY = "ember.phoneview.model", sel = document.getElementById("model"), phone = document.getElementById("phone"), app = document.getElementById("app");
+  try { const m = localStorage.getItem(KEY); if (m && [...sel.options].some(o => o.value === m)) sel.value = m; } catch (e) {}
+  function fit() {
+    const [w, h] = sel.value.split(":")[0].split("x").map(Number), se = w === 375 && h === 667;
+    phone.classList.toggle("se", se); app.style.width = w + "px"; app.style.height = h + "px";
+    const st = document.getElementById("stage"), pw = w + 24, ph = h + (se ? 120 : 24);
+    const s = Math.min(1, (st.clientWidth - 40) / pw, (st.clientHeight - 40) / ph); phone.style.transform = `scale(${s})`;
+    document.getElementById("size").textContent = `${sel.options[sel.selectedIndex].text.split(" · ")[0]}: the app sees a ${w} × ${h} screen${s < 1 ? ` (drawn at ${Math.round(s * 100)}% to fit your window)` : ""}`;
+  }
+  sel.addEventListener("change", () => { try { localStorage.setItem(KEY, sel.value); } catch (e) {} fit(); });
+  document.getElementById("reload").addEventListener("click", () => app.contentWindow.location.reload());
+  document.getElementById("back").addEventListener("click", () => { location.href = "./index.html"; });
+  addEventListener("resize", fit); fit();
+})();
+</script>
+</body>
+</html>

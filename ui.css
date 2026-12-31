@@ -1,0 +1,85 @@
+/* Project Ember: ONE LOOK FOR THE WHOLE APP (added 2026-12-30).
+   Loaded after style.css and social.css, before theme.css (your editor look still wins).
+   Every button, toggle row, checkbox and page title follows the rules below, so screens match.
+   To go back to the old mixed look, take the ui.css line out of index.html.
+
+   The rules
+   - Buttons: one shape (rounded box with a raised bottom edge). Orange = the main thing to do on that box; everything else is plain.
+     Small version (.sm) for buttons inside rows.
+   - Choices between a few options (Real | Virtual, Everyone | Friends, Garage | Wishlist...): one segmented bar. The chosen one is lit.
+   - On / off settings: one switch.
+   - Page titles: one size and style. Back buttons: one small button at the top left.
+   - Explanations: a small (i) next to the heading (SOC_INFO in social/pick-tile.js), not a sentence under everything. */
+:root{
+  --ui-r:var(--btn-radius,14px);
+  --ui-depth:var(--btn-depth,4px);
+  --ui-edge:var(--k-game-100e0d, #100e0d);
+  --ui-h:42px; --ui-h-sm:34px;
+  --ui-seg-bg:var(--bg);
+}
+
+/* ---- buttons ---- */
+:is(.pill-btn,.acts button,.backbtn,.ctl,.gbtn){
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ui-h);padding:0 16px;
+  border:0;border-bottom:var(--ui-depth) solid var(--ui-edge);border-radius:var(--ui-r);
+  background:var(--raise);color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;line-height:1.1;text-align:center;cursor:pointer;
+  box-shadow:none;transition:transform .08s,filter .12s}
+:is(.pill-btn,.acts button,.backbtn,.ctl,.gbtn):active:not(:disabled){transform:translateY(var(--btn-press,2px))}
+:is(.pill-btn,.acts button,.backbtn,.ctl,.gbtn):disabled{opacity:.45;cursor:default;transform:none}
+:is(.pill-btn.primary,.pill-btn.gochat,.acts button.primary,.gbtn:not(.alt)){
+  background:linear-gradient(var(--k-game-ffa04a, #ffa04a),var(--ember));border-bottom-color:var(--k-game-9a4a1c, #9a4a1c);color:var(--k-game-1b120a, #1b120a)}
+:is(.pill-btn,.ctl).danger{color:var(--k-buttons-ef8d7c, #ef8d7c)}
+.pill-btn.sm,.backbtn{min-height:var(--ui-h-sm);padding:0 12px;font-size:.82rem;border-bottom-width:3px}
+.backbtn{align-self:flex-start;margin:0 0 10px;padding-left:10px}
+/* a button that is switched on (outside a segmented bar) */
+.pill-btn[aria-pressed=true]:not(.pills .pill-btn){box-shadow:inset 0 0 0 2px var(--ember)}
+
+/* ---- segmented bars: a few choices side by side ---- */
+:is(.seg,.pills,.tact){display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:var(--ui-r);background:var(--ui-seg-bg);overflow:visible}
+.seg:not(.wide){display:inline-flex}
+:is(.seg,.pills,.tact)>:is(button,.pill-btn,label){
+  flex:1;min-height:36px;padding:0 12px;border:0;border-radius:calc(var(--ui-r) - 4px);background:none;color:var(--mute);
+  font:inherit;font-size:.86rem;font-weight:650;box-shadow:none;transform:none;white-space:nowrap}
+:is(.seg,.pills,.tact)>:is([aria-pressed=true],[aria-selected=true],[aria-current=page],.on){
+  background:color-mix(in srgb,var(--ember) 18%,var(--raise));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ember) 55%,transparent)}
+:is(.seg,.pills,.tact)>:is(button,.pill-btn):disabled{opacity:.45}
+/* the Garage | Wishlist bar under a card: small enough for two cards side by side on any phone */
+.tact{margin-top:6px;padding:2px;gap:2px}
+.tact.tact>button{min-width:0;min-height:30px;padding:0 2px;font-size:.72rem;font-weight:650;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+/* card grids: always two side by side on phones, the cards shrink to fit (they size themselves to their width) */
+@media (max-width:440px){
+  .grid,.pickgrid,.minigrid{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;gap:12px}
+}
+
+/* ---- on / off switches (every checkbox) ---- */
+input[type=checkbox]:not(.native):not([hidden]){
+  -webkit-appearance:none;appearance:none;flex:none;width:40px;height:24px;margin:0;border-radius:99px;background:var(--line);
+  position:relative;cursor:pointer;transition:background .15s;vertical-align:middle}
+input[type=checkbox]:not(.native):not([hidden])::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
+input[type=checkbox]:not(.native):not([hidden]):checked{background:var(--ember)}
+input[type=checkbox]:not(.native):not([hidden]):checked::after{transform:translateX(16px);background:var(--k-game-fff, #fff)}
+input[type=checkbox]:not(.native):not([hidden]):focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.toggle,.autojoin{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--ink);font-size:.9rem}
+
+/* ---- page titles ---- */
+:is(.sochead h2,.pagehead){margin:0;font-size:1.6rem;font-style:italic;font-weight:800;letter-spacing:.02em;line-height:1.15}
+.sochead{margin-bottom:10px}
+.vbar{display:flex;align-items:center;gap:12px}.vbar h3{margin:0}
+
+/* ---- settings rows (Seasons, Chat...) ---- */
+.setsw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.setsw:first-of-type{border-top:0}
+.setsw span{display:flex;flex-direction:column;gap:2px}.setsw small{color:var(--mute);font-size:.78rem}
+.gtabs.pills{flex-wrap:nowrap;margin:0 0 12px;overflow-x:auto}
+.pnote{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+/* an (i) on a centered section title sits inside the title's badge, so the title stays in the middle */
+.divide span .infob{width:18px;height:18px;margin-left:8px;font-size:11px;border-color:currentColor;color:inherit;opacity:.75}
+/* the page's last lines (the credits) stay above the bottom bar on phones: --navh is the bar's real height (pick-tile.js) */
+@media (max-width:900px){.foot.foot{margin-bottom:0;padding-bottom:calc(var(--navh, 110px) + 20px)}}      /* padding, not margin: a last margin can fall outside the page height */
+.discl{color:var(--mute);font-size:.9rem;line-height:1.6}.discl a{color:var(--ink)}
+/* every page ends above the bottom bar on phones (the credits only show on Main, so the other pages need their own space) */
+@media (max-width:900px){body:has(.foot[hidden]) .view:not([hidden]){padding-bottom:calc(var(--navh, 110px) + 20px)}}
+/* small phones: a full-width bar (Offline | Online | Virtual | Sets | Badges) shares its width evenly and never sticks out */
+@media (max-width:374.98px){
+  .seg.wide>button{flex:1 1 0;min-width:0;padding:0 4px;font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
+}
