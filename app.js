@@ -265,7 +265,14 @@ if (!(coll.loaded || {}).copies1 && (MY.both || []).length) {
   coll.garages.forEach(g => MY.both.forEach(id => { const it = g.items[id]; if (it && it.status === "garage" && !it.copies) it.copies = { carded:1, loose:1 }; }));
   coll.loaded = { ...coll.loaded, copies1:1 }; try { localStorage.setItem(COL_KEY, JSON.stringify(coll)); } catch (e) {}
 }
-const save = () => { let ok = true; try { localStorage.setItem(COL_KEY, JSON.stringify(coll)); localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; } const w = document.querySelector("#saveErr"); if (w) w.hidden = ok; };      // the garage goes first: it matters most when storage is nearly full
+// DEMO only: every car in every garage is verified by itself (no photos), so the boards can be tried at once.
+// A car whose "Remove demo verify" was tapped keeps it.demoOff and stays unverified until Demo verify is tapped again.
+function demoAutoVerify() {
+  const t = Date.now(); let n = 0;
+  coll.garages.forEach(g => Object.entries(g.items).forEach(([id, it]) => { if (it.status !== "garage" || it.verified || it.demoOff) return; it.verified = true; it.verifiedAt = t; n++; if (window.SOC_SEASON) window.SOC_SEASON.saw(id); }));
+  return n;
+}
+const save = () => { if (window.EMBER_DEMO) demoAutoVerify(); let ok = true; try { localStorage.setItem(COL_KEY, JSON.stringify(coll)); localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; } const w = document.querySelector("#saveErr"); if (w) w.hidden = ok; };      // the garage goes first: it matters most when storage is nearly full
 
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const hide = el => { el.style.display = "none"; };
@@ -1438,7 +1445,9 @@ $("#garageSel").addEventListener("change", e => { coll.active = e.target.value; 
 $("#needOnly").addEventListener("change", e => { needOnly = e.target.checked; rCollection(); });
 $("#autoSync").addEventListener("change", e => { setSync(e.target.checked); save(); render(); });
 // DEMO only: "Verify all" next to Auto-sync marks every car in this garage verified, with no photos (like Demo verify on one car).
-if (window.EMBER_DEMO) {
+// (2026-12-31) Replaced by demoAutoVerify(): the demo verifies garage cars by itself, so the button is gone. Undo: _backups/locked-btn-2026-12-31.
+if (window.EMBER_DEMO && demoAutoVerify()) save();
+if (false) {
   $("#autoSync").closest(".toggle").insertAdjacentHTML("afterend", `<span class="demoall"><button type="button" class="pill-btn sm" id="demoVerifyAll">Verify all</button>${window.SOC_INFO ? SOC_INFO.btn("Demo only. Marks every car in this garage verified, with no photos, so you can try the boards. The real app needs a photo of each car.") : ""}</span>`);
   $("#demoVerifyAll").addEventListener("click", () => { const t = Date.now(); Object.entries(garage().items).forEach(([id, it]) => { if (it.status !== "garage" || it.verified) return; it.verified = true; it.verifiedAt = t; if (window.SOC_SEASON) window.SOC_SEASON.saw(id); }); save(); render(); });
 }

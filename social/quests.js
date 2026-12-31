@@ -133,7 +133,7 @@ function personalBox() {
   return `<section class="socbox"><p class="muted">New challenge in <b>${H.left(cycleEnd(now()))}</b>.</p>${joined ? "" : '<p class="muted"><b>Join the season first, at the top of this page.</b></p>'}
     <div class="qtwo">${p.items.map((it, i) => { const have = it.ids.length ? it.ids.map(id => byId[id]).filter(Boolean) : fitting(it.rule).slice(0, it.n), done = !!it.ids.length;
       return `<div class="qitem${done ? " done" : ""}"><b>Hand in ${it.n} ${esc(it.name)}</b><span class="ths">${have.map(H.thumb).join("")}</span><span class="muted">${done ? `Done, +${it.got} Solo rank points` : `${have.length} of ${it.n} ready · +${it.pts} Solo rank points${rew().on[threeId()] === 1 ? ` <b class="jfypts">×${H.r2(rew().by * CFG.threeBy)} = +${Math.round(it.pts * rew().by * CFG.threeBy)}</b>` : ""}`}</span>
-        ${done ? "" : SOC_BTN.main("Hand in", `data-q="hand" data-id="${i}"`, joined && have.length >= it.n, !(joined && have.length >= it.n))}</div>`; }).join("")}</div>${boost ? `<div class="dact">${boost}</div>` : ""}</section>`;
+        ${done ? "" : joined && have.length >= it.n ? SOC_BTN.main("Hand in", `data-q="hand" data-id="${i}"`, true) : SOC_BTN.locked("Hand in", SOC_WHY.real(joined ? { what:"hand-in", n:it.n, have:have.length } : { join:true }), joined ? "Not enough cars" : "Not joined yet")}</div>`; }).join("")}</div>${boost ? `<div class="dact">${boost}</div>` : ""}</section>`;
 }
 
 // ---- 2. The season quest ----
@@ -181,7 +181,7 @@ function questBox() {
     <div class="qstat"><b>${n ? `${H.nth(me.place)} of ${CFG.board.toLocaleString()}` : "Not entered yet"}</b><span>${n} of ${cap} cars · ${me.total} ◆</span></div>
     ${rival ? `<p class="muted">Mr_Offwall is <b>${H.nth(rival.place)}</b> with ${rival.total} ◆.</p>` : ""}
     <p class="muted">${n >= CFG.minCars ? `Reward if it ended now: ${bandText(bandOf(me.place))}.` : `Enter at least ${CFG.minCars} cars to earn a reward for next season.`}</p>
-    ${SOC_BTN.main("Choose my cars", 'data-q="pick"', n < cap)}${SOC_BTN.icons([["board", "Standings", 'data-q="board"'], ["rewards", "Rewards", 'data-q="rewards"']])}${H.badgeList("quest") ? `<h4>My quest badges</h4><div class="bgs">${H.badgeList("quest")}</div>` : ""}</section>`;
+    ${n || onlineIds("garage").length ? SOC_BTN.main("Choose my cars", 'data-q="pick"', n < cap) : SOC_BTN.locked("Choose my cars", SOC_WHY.real())}${SOC_BTN.icons([["board", "Standings", 'data-q="board"'], ["rewards", "Rewards", 'data-q="rewards"']])}${H.badgeList("quest") ? `<h4>My quest badges</h4><div class="bgs">${H.badgeList("quest")}</div>` : ""}</section>`;
 }
 function rPick() {
   const q = questOf(now()), e = quest(), cap = CFG.cars[e.rank], all = H.myCars().map(c => ({ c, v:worth(c, q), n:fits(c, q).length })), own = SOC_PICK.apply("quest", all, o => o.c, o => o.v), live = myEntry(q, e), on = new Set(live.map(i => i.c.id)), show = UI.all ? own.length : 60;

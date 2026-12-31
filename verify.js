@@ -122,7 +122,7 @@ function demoRow(c, e) {
     <p class="muted demonote">${mine ? "" : "Add this car to your garage to use the camera. "}<b>Demo verify</b> is only in this demo: it marks the car verified with no photos${mine ? "" : " and adds it to your garage"}, so you can try the boards and your online garage.</p>`;
 }
 function demoVerify(id, button) {
-  const flip = () => { const it = garage().items[id]; it.verified = !it.verified; if (it.verified) it.verifiedAt = Date.now(); if (it.verified && window.SOC_SEASON) window.SOC_SEASON.saw(id); save(); render(); };
+  const flip = () => { const it = garage().items[id]; it.verified = !it.verified; if (it.verified) { it.verifiedAt = Date.now(); delete it.demoOff; } else it.demoOff = 1; if (it.verified && window.SOC_SEASON) window.SOC_SEASON.saw(id); save(); render(); };
   const it = garage().items[id]; if (it && it.status === "garage") return flip();
   askKind(button, kind => { toggle(id, "garage", kind); flip(); });
 }

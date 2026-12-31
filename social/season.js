@@ -272,9 +272,9 @@ function globalCard() {
   return `<section class="socbox"><h3>${esc(g.name)}</h3><p>${esc(g.globalText)}. Your best ${GLOBAL.cars} count, by diamonds.</p>
     <p class="muted">Time left: <b>${left(endOf("global", t))}</b> · ${rows.length.toLocaleString()} players${SOC_INFO.btn("Every rank plays together. Standings are saved when the season ends. Badges: 1st, Top 3, Top 5, Top 10.")}</p>
     <ol class="lb ssnlb">${topRows(rows, me, "global", "x", "Your placement")}</ol>
-    ${me ? (tier ? `<p><b>On track for the ${tier} badge.</b></p>` : "") : `<p class="muted">None of your online cars fit yet. Verify one that does.</p>`}
+    ${me && tier ? `<p><b>On track for the ${tier} badge.</b></p>` : ""}
     ${m.fit.length ? `<p class="muted">${m.chosen.length ? `You chose <b>${m.chosen.length}</b>${m.random.length ? `, and ${m.random.length} are random` : ""}.` : `You haven't chosen, so ${m.random.length} random ${m.random.length === 1 ? "car counts" : "cars count"}.`}</p>` : ""}
-    ${m.fit.length ? SOC_BTN.main("Choose my cars", 'data-ssn="choose" data-id="solo|global"', m.chosen.length < Math.min(m.n, m.fit.length)) : ""}${SOC_BTN.icons([["board", "Top 100", 'data-ssn="list" data-id="global|x"']])}
+    ${m.fit.length ? SOC_BTN.main("Choose my cars", 'data-ssn="choose" data-id="solo|global"', m.chosen.length < Math.min(m.n, m.fit.length)) : SOC_BTN.locked("Choose my cars", SOC_WHY.real())}${SOC_BTN.icons([["board", "Top 100", 'data-ssn="list" data-id="global|x"']])}
     ${past.length ? `<details><summary>Past seasons</summary>${past.map(p => `<h4>${esc(p.theme)} · ${esc(p.season)}: ${nth(p.place)} of ${p.of.toLocaleString()}</h4><ol class="muted">${p.top.map(([n, v, mine]) => `<li>${mine ? "<b>You</b>" : esc(n)} · ${pts(v)}</li>`).join("")}</ol>`).join("")}</details>` : ""}</section>`;
 }
 // ---- your cars on a weekly or monthly board. The ones you choose go in; the empty places are filled at random from the cars that fit,
@@ -293,7 +293,7 @@ function togglePick(scope, kind, id) {
   Object.keys(s.picks).forEach(k => { if (+k.split(":")[2] < t - 100 * DAY) delete s.picks[k]; });      // old boards
   s.picks[pickKey(scope, kind, t)] = ids;
 }
-const pickLine = (scope, kind) => { const m = myPicks(scope, kind, now(), L(scope).rank); if (!m.fit.length) return "";
+const pickLine = (scope, kind) => { const m = myPicks(scope, kind, now(), L(scope).rank); if (!m.fit.length) return SOC_BTN.locked("Choose my cars", SOC_WHY.real());
   return `<p class="muted">${m.chosen.length ? `You chose <b>${m.chosen.length}</b>${m.random.length ? `, and ${m.random.length} ${m.random.length === 1 ? "is" : "are"} random` : ""}.` : `You haven't chosen, so ${m.random.length} random ${m.random.length === 1 ? "car counts" : "cars count"}.`}</p>
     ${SOC_BTN.main("Choose my cars", `data-ssn="choose" data-id="${scope}|${kind}"`, m.chosen.length < Math.min(m.n, m.fit.length))}`; };
 function rChoose(arg) {
@@ -687,7 +687,7 @@ function bonusBox(scope, t) {
   const weeks = Array.from({ length:BWEEKS }, (_, w) => { const st2 = w < i ? "past" : w === i ? "now" : "next", c = bonusCat(t, w);
     return `<li class="bw ${st2}"><small>${st2 === "now" ? "This week" : esc(shortDay(bweekStart(t, w)))}</small><b>${st2 === "next" || !c ? "Soon" : esc(c.name)}</b><span class="ths">${wk(w).map(x => thumb(x.c)).join("")}${st2 === "past" && !wk(w).length ? '<em>Missed</em>' : ""}</span></li>`; }).join("");
   return `<div class="mbonus"><div class="mbtop"><b>Bonus: ${esc(cat.name)}</b><small>${left(bweekEnd(t, i))} left · ${CFG.bonusPicks} more cars</small></div><ol class="bweeks">${weeks}</ol>
-    ${solo ? SOC_BTN.main(`Add bonus cars · ${wk(i).length} of ${CFG.bonusPicks}`, `data-ssn="bonus" data-id="${scope}"`, wk(i).length < CFG.bonusPicks) : ""}</div>`;
+    ${!solo ? "" : wk(i).length || myCars().some(c => bonusFits(c, t, i)) ? SOC_BTN.main(`Add bonus cars · ${wk(i).length} of ${CFG.bonusPicks}`, `data-ssn="bonus" data-id="${scope}"`, wk(i).length < CFG.bonusPicks) : SOC_BTN.locked(`Add bonus cars · 0 of ${CFG.bonusPicks}`, SOC_WHY.real({ what:"week's bonus" }))}</div>`;
 }
 function rBonus(scope) {
   const t = now(), i = bweekOf(t), cat = bonusCat(t, i); if (!cat) return;

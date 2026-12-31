@@ -83,3 +83,9 @@ input[type=checkbox]:not(.native):not([hidden]):focus-visible{outline:2px solid 
 @media (max-width:374.98px){
   .seg.wide>button{flex:1 1 0;min-width:0;padding:0 4px;font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* Board buttons greyed out because nothing you own fits (SOC_BTN.locked): still tappable, to say why */
+.blocked{display:flex;align-items:center;gap:8px}
+.blocked .bmain{flex:1}
+.pill-btn.locked,body.gamelook #ovbody .pill-btn.bmain.locked{filter:grayscale(1);opacity:.45;cursor:help;box-shadow:none}
+.qitem .blocked{margin-top:8px}.qitem .blocked .bmain{margin-top:0}

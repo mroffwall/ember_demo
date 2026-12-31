@@ -250,7 +250,7 @@ function questBox(t) {
     <p class="muted">Time left: <b>${SS().left(SS().seasonStart(t, 1))}</b> · ${C.board.toLocaleString()} players${SOC_INFO.btn(`Fits one: +${C.bonus[1]} · fits two: +${C.bonus[2]} · fits all three: +${C.bonus[3]}. So a common card that fits everything beats a rare one that doesn't. You play against ${C.board.toLocaleString()} players who started the season in ${R()[e.rank].name}.`)}</p>
     <div class="qstat"><b>${n ? `${nth(me.place)} of ${C.board.toLocaleString()}` : "Not entered yet"}</b><span>${n} of ${cap} cards · ${me.total} ◆</span></div>
     <p class="muted">${n >= C.minCars ? `Reward if it ended now: ${Q().bandText(bandOfPlace(me.place))}.` : `Enter at least ${C.minCars} cards to earn a reward for next season.`}</p>
-    ${SOC_BTN.main("Choose my cards", 'data-vb="qpick"', true)}${SOC_BTN.icons([["board", "Standings", 'data-vb="all" data-arg="quest"'], ["rewards", "Rewards", 'data-vb="qrewards"']])}${mineB ? `<h4>My quest badges</h4><div class="bgs">${mineB}</div>` : ""}</section>`;
+    ${n || ownedCards().length ? SOC_BTN.main("Choose my cards", 'data-vb="qpick"', true) : SOC_BTN.locked("Choose my cards", SOC_WHY.virtual({ owned:0 }), "No cards to choose")}${SOC_BTN.icons([["board", "Standings", 'data-vb="all" data-arg="quest"'], ["rewards", "Rewards", 'data-vb="qrewards"']])}${mineB ? `<h4>My quest badges</h4><div class="bgs">${mineB}</div>` : ""}</section>`;
 }
 function rQPick() {
   const t = SS().now(), q = Q().questOf(t), e = vquest(), cap = qCap(e), own = SOC_PICK.apply("vquest", ownedCards().map(c => ({ c, v:Q().worth(c, q), n:Q().qfits(c, q).length })), o => o.c, o => o.v);
@@ -301,7 +301,7 @@ function bonusBox(t) {
   const weeks = Array.from({ length:Z.BWEEKS }, (_, w) => { const s2 = w < i ? "past" : w === i ? "now" : "next", c = Z.bonusCat(t, w);
     return `<li class="bw ${s2}"><small>${s2 === "now" ? "This week" : esc(Z.help.shortDay(Z.bweekStart(t, w)))}</small><b>${s2 === "next" || !c ? "Soon" : esc(c.name)}</b><span class="ths">${wk(w).map(x => Z.thumb(x.c)).join("")}${s2 === "past" && !wk(w).length ? "<em>Missed</em>" : ""}</span></li>`; }).join("");
   return `<div class="mbonus"><div class="mbtop"><b>Bonus: ${esc(cat.name)}</b><small>${Z.left(Z.bweekEnd(t, i))} left · ${BP()} more cards</small></div><ol class="bweeks">${weeks}</ol>
-    ${SOC_BTN.main(`Add bonus cards · ${wk(i).length} of ${BP()}`, 'data-vb="bonus"', wk(i).length < BP())}</div>`;
+    ${wk(i).length || V().owned().some(id => byId[id] && Z.bonusFits(byId[id], t, i)) ? SOC_BTN.main(`Add bonus cards · ${wk(i).length} of ${BP()}`, 'data-vb="bonus"', wk(i).length < BP()) : SOC_BTN.locked(`Add bonus cards · 0 of ${BP()}`, SOC_WHY.virtual({ owned:ownedCards().length, what:"week's bonus" }), "No cards to choose")}</div>`;
 }
 function rBonus() {
   const Z = SS(), t = Z.now(), i = Z.bweekOf(t), cat = Z.bonusCat(t, i); if (!cat) return;
@@ -317,7 +317,7 @@ function boardBox(kind, t) {
   const s = st(), rows = board(kind, t), me = rows.find(r => r.me), m = mine(kind, t), counts = SS().counts(s.lad, kind, t);
   const keep = rows.filter(r => r.place <= 3 || r.me); let prev = 0;
   const pick = m.fit.length ? `<p class="muted">${m.chosen.length ? `You chose <b>${m.chosen.length}</b>${m.random.length ? `, and ${m.random.length} ${m.random.length === 1 ? "is" : "are"} random` : ""}.` : `You haven't chosen, so ${m.random.length} random ${m.random.length === 1 ? "card counts" : "cards count"}.`}</p>
-    ${SOC_BTN.main("Choose my cards", `data-vb="choose" data-arg="${kind}"`, m.chosen.length < Math.min(m.cap, m.fit.length))}` : "";
+    ${SOC_BTN.main("Choose my cards", `data-vb="choose" data-arg="${kind}"`, m.chosen.length < Math.min(m.cap, m.fit.length))}` : SOC_BTN.locked("Choose my cards", SOC_WHY.virtual({ owned:ownedCards().length }), "No cards to choose");
   const B = kind === "month" ? SS().boostsOf(t) : null, chips = B ? window.SOC_TRAY.bonus(B.on, B.next, B.mid) : "";
   const head = `<h3>${KIND[kind]}: ${esc(themeName(kind, t))}</h3>${chips}<p class="muted">Time left: <b>${SS().left(SS().endOf(kind, t))}</b> · ${m.cap} cards count`;
   if (!counts) return `<section class="socbox">${head}</p>
@@ -338,7 +338,7 @@ function personalBox(t) {
   return `<section class="socbox"><p class="muted">New challenge in <b>${SS().left(Q().cycleEnd(t))}</b>.</p>${on ? "" : '<p class="muted"><b>Join the season first, at the top of this page.</b></p>'}
     <div class="qtwo">${p.items.map((it, i) => { const done = !!it.ids.length, have = done ? it.ids.map(id => byId[id]).filter(Boolean) : fitting(it.rule).slice(0, it.n), ok = on && have.length >= it.n;
       return `<div class="qitem${done ? " done" : ""}"><b>Hand in ${it.n} ${esc(it.name)}</b><span class="ths">${have.map(SS().thumb).join("")}</span><span class="muted">${done ? `Done, +${it.got} virtual rank points` : `${have.length} of ${it.n} ready · +${it.pts} virtual rank points${rew().on["three:" + Q().cycleOf(t)] === 1 ? ` <b class="jfypts">×${r2(rew().by * Q().CFG.threeBy)} = +${Math.round(it.pts * rew().by * Q().CFG.threeBy)}</b>` : ""}`}</span>
-        ${done ? "" : SOC_BTN.main("Hand in", `data-vb="hand" data-arg="${i}"`, ok, !ok)}</div>`; }).join("")}</div>${on && (p.items.some(it => !it.ids.length) || rew().on["three:" + Q().cycleOf(t)]) ? `<div class="dact">${window.SOC_TRAY.slots("three:" + Q().cycleOf(t), "virtual")}</div>` : ""}</section>`;
+        ${done ? "" : ok ? SOC_BTN.main("Hand in", `data-vb="hand" data-arg="${i}"`, true) : SOC_BTN.locked("Hand in", SOC_WHY.virtual(on ? { owned:ownedCards().length, what:"hand-in", n:it.n, have:have.length } : { join:true }), on ? "Not enough cards" : "Not joined yet")}</div>`; }).join("")}</div>${on && (p.items.some(it => !it.ids.length) || rew().on["three:" + Q().cycleOf(t)]) ? `<div class="dact">${window.SOC_TRAY.slots("three:" + Q().cycleOf(t), "virtual")}</div>` : ""}</section>`;
 }
 function chalBox(t) {
   const Z = SS(), ch = Z.chalOf(t), rows = chalRows(t), me = rows.find(r => r.me), tier = me.total ? Z.tierOf(me, ch) : "", P = Z.CFG.challengePts, mineB = badgeBtns("chal");

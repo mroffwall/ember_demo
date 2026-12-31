@@ -60,6 +60,8 @@ window.SOC_PICK = {
 };
 window.SOC_BTN = {
   main(label, attr, primary, off) { return `<button class="pill-btn bmain${primary ? " primary" : ""}" ${attr}${off ? " disabled" : ""}><span class="bl">${label}</span></button>`; },
+  // Greyed out because nothing you own can go in: the (i) and a tap both say why (SOC_WHY below). title = the pop-up's heading.
+  locked(label, why, title = "No cars to choose") { return `<div class="blocked"><button type="button" class="pill-btn bmain locked" aria-disabled="true" data-lockt="${esc(title)}" data-lockw="${esc(why)}"><span class="bl">${label}</span></button>${window.SOC_INFO ? SOC_INFO.btn(why) : ""}</div>`; },
   // list: [icon, word, attributes]; extra = anything that goes at the end of the row (the boost slots)
   icons(list, extra = "") { const l = list.filter(Boolean); return l.length || extra ? `<div class="bicons">${l.map(([k, w, attr]) => `<button class="bico" ${attr}>${svg(k)}<span class="bl">${w}</span></button>`).join("")}${extra ? `<span class="bextra">${extra}</span>` : ""}</div>` : ""; }
 };
@@ -177,3 +179,33 @@ addEventListener("keydown", e => { if (sheet && e.key === "Escape") close(); });
 // The bottom bar's real height (it grows with the phone's home bar), so the page can end above it (ui.css .foot).
 (function () { const set = () => { const n = document.getElementById("nav"); if (n && getComputedStyle(n).position === "fixed") document.documentElement.style.setProperty("--navh", n.offsetHeight + "px"); };
   addEventListener("load", set); addEventListener("resize", set); addEventListener("orientationchange", set); })();
+
+// ---- Why a board button is greyed out. real(): your garage, verified and online cars. virtual(): your cards.
+// o.what = "board" / "bonus" / "hand-in"; o.n and o.have = places to fill and how many fit (hand-ins).
+(function () {
+const need = o => o.n ? ` You have ${o.have || 0} of the ${o.n} needed.` : "";
+window.SOC_WHY = {
+  real(o = {}) {
+    if (o.join) return "Join this season first, at the top of this page.";
+    const seen = {}; let owned = 0;
+    coll.garages.forEach(g => Object.entries(g.items).forEach(([id, it]) => { if (byId[id] && it.status === "garage" && !seen[id]) { seen[id] = 1; owned++; } }));
+    const all = mineAll(), ver = Object.keys(all).filter(id => all[id] === "garage");
+    if (!owned) return "Your garage is empty. Add cars to it and verify them: only verified cars can be used on boards.";
+    if (!ver.length) return "None of your cars are verified yet. Only verified cars can be used on boards. Open a car in your garage and tap \"Verify with the camera\".";
+    if (!ver.some(onlineNow)) return "Your verified cars are all offline. Only cars in your online garage count. Put them online in your garage.";
+    return `${o.have ? "Not enough of your verified cars fit" : "None of your verified cars fit"} this ${o.what || "board"}, so they're not eligible.${need(o)} Cars that aren't verified don't count, so verify any that fit.`;
+  },
+  virtual(o = {}) {
+    if (o.join) return "Join this season first, at the top of this page.";
+    if (!o.owned) return "You don't have any virtual cards yet. Open a pack to get some.";
+    return `${o.have ? "Not enough of your virtual cards fit" : "None of your virtual cards fit"} this ${o.what || "board"}, so they're not eligible.${need(o)}`;
+  }
+};
+// A tap on a greyed-out button opens a small pop-up with the same words. Closing it goes back to where you were.
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".locked[data-lockw]"); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (ov && ov.type !== "confirm") ovStack.push({ type:ov.type, arg:ov.arg, scroll:$("#ovbox").scrollTop });
+  askConfirm({ title:b.dataset.lockt, text:esc(b.dataset.lockw), ok:"OK", notice:true, safe:true, run() {} });
+}, true);
+})();
