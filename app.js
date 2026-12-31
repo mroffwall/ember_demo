@@ -814,7 +814,7 @@ let catPages = 1;
 const PAGER_HTML = `<button class="pill-btn" data-pg="first" aria-label="First page">«<span class="w"> First</span></button>
   <button class="pill-btn" data-pg="-5" aria-label="Back 5 pages">−5</button>
   <button class="pill-btn" data-pg="-1" aria-label="Previous page">‹<span class="w"> Prev</span></button>
-  <span class="pnum">Page <input type="number" class="pjump" min="1" step="1" inputmode="numeric" aria-label="Go to page"> <span class="pof"></span></span>
+  <span class="pnum"><span class="pw">Page</span> <input type="number" class="pjump" min="1" step="1" inputmode="numeric" aria-label="Go to page"> <span class="pof"></span></span>
   <button class="pill-btn" data-pg="1" aria-label="Next page"><span class="w">Next </span>›</button>
   <button class="pill-btn" data-pg="5" aria-label="Forward 5 pages">+5</button>
   <button class="pill-btn" data-pg="last" aria-label="Last page"><span class="w">Last </span>»</button>`;
@@ -1025,7 +1025,7 @@ function rMain() {
       <span class="hero-tools"><span class="bkdots" role="group" aria-label="Backdrop">${BACKDROPS.map(([k, n]) => `<button class="bkdot" data-bk="${k}" aria-pressed="${k === state.backdrop}" aria-label="${n} backdrop" title="${n}"></button>`).join("")}</span>
         <button class="pill-btn" data-pick>Change car</button></span></div>
     <div class="mainrow">
-      <div class="mcol">${reviewButton()}<button class="mside" data-newsbtn>${NEWS_ICON}<span>News</span></button></div>
+      <div class="mcol">${reviewButton()}${window.EMBER_TRADE ? window.EMBER_TRADE.tile() : ""}<button class="mside" data-newsbtn>${NEWS_ICON}<span>News</span></button></div>
       <div class="mstage" data-open="${p.id}" tabindex="0" role="button" aria-label="Open ${nameOf(p)}">${cardHTML(p, true)}</div>
       <div class="mcol"><button class="mside" data-mainchat>${CHAT_ICON}<span>Chat</span></button><button class="mside" data-guide>${GUIDE_ICON}<span>Guide</span></button></div>
     </div>
@@ -1213,7 +1213,7 @@ function openOverlay(type, arg) {
   ov = { type, arg };
   const mini = ["ssnpoints", "ssnladder", "ssnresults", "ssnboosts", "ssntimeline", "vtime", "vpoints", "qlife", "ssnintro", "vintro"].includes(type);      // season popups that only take part of the screen
   o.classList.toggle("light", type === "compare" || type === "confirm" || mini);
-  o.classList.toggle("p80", ["profile", "badgepick", "profpick", "proftime", "settings", "guide", "rsset", "vreview", "vpack", "vproblems", "vset"].includes(type));      // profile popups: most of the screen, in the middle
+  o.classList.toggle("p80", ["profile", "badgepick", "profpick", "proftime", "settings", "guide", "rsset", "vreview", "vpack", "vproblems", "vset", "trades", "trade"].includes(type));      // profile popups: most of the screen, in the middle
   o.classList.toggle("mini", mini);
   o.classList.toggle("sheet", type === "scan" || type === "verify");      // camera popups: nearly the whole screen
   o.classList.toggle("ask", ["confirm", "ssnintro", "vintro"].includes(type));      // yes / no questions and first-visit notes sit in the middle, also on a phone

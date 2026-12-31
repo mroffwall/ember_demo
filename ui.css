@@ -83,9 +83,40 @@ input[type=checkbox]:not(.native):not([hidden]):focus-visible{outline:2px solid 
 @media (max-width:374.98px){
   .seg.wide>button{flex:1 1 0;min-width:0;padding:0 4px;font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
 }
+/* the smallest phones (320): the five garage tabs fit without cutting "Badges" */
+@media (max-width:340px){.seg.wide>button{font-size:.72rem;padding:0 2px}}
 
 /* Board buttons greyed out because nothing you own fits (SOC_BTN.locked): still tappable, to say why */
 .blocked{display:flex;align-items:center;gap:8px}
 .blocked .bmain{flex:1}
 .pill-btn.locked,body.gamelook #ovbody .pill-btn.bmain.locked{filter:grayscale(1);opacity:.45;cursor:help;box-shadow:none}
 .qitem .blocked{margin-top:8px}.qitem .blocked .bmain{margin-top:0}
+
+/* ---- trades (trade.js): the hub, the trade window, and the doors into it. Colors reuse existing settings (danger red, ember) ---- */
+.trfinal{margin:6px 0 12px;padding:9px 12px;border:1.5px solid var(--k-buttons-b9503c, #b9503c);border-radius:10px;background:var(--k-buttons-b9503c33, rgba(185,80,60,.2));color:var(--k-buttons-f2a592, #f2a592);font-weight:700;text-align:center}
+.trrow,.trreq{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.trrow:first-of-type,.trreq:first-of-type{border-top:0}
+.trrow>span{flex:1;display:flex;flex-direction:column;min-width:0}.trrow small,.trreq small{color:var(--mute);font-size:.78rem}
+.trrow .blocked{flex:none;width:auto}.trrow .blocked .bmain{min-height:34px;width:auto}
+.trreq>div:first-of-type{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}.trreq>div:first-of-type b{width:100%}
+.trreqb{display:flex;flex-direction:column;gap:6px}
+.trhist{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.trhist:first-of-type{border-top:0}
+.trhist>div{display:flex;align-items:center;gap:8px}.trhist>div>span{width:34px;color:var(--mute);font-size:.8rem}.trhist small{color:var(--mute)}
+.trsides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.trside{padding:10px;border:1.5px solid var(--line);border-radius:12px;min-width:0}.trside.ready{border-color:var(--ember)}
+.trside h4{margin:0 0 8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}.trst{color:var(--mute);font-weight:600;font-size:.78rem}.trside.ready .trst{color:var(--ember)}
+.trside .pslots{--n:3!important;grid-template-columns:repeat(3,1fr)}
+.trmsg{margin:0 0 10px;text-align:center;font-weight:600}
+.trtabs{margin:14px 0 8px}
+.trwin h2 .av{vertical-align:middle;margin-right:4px}
+.trlist{margin:0 0 8px;padding:0;list-style:none}.trlist li{margin:2px 0}
+.vpick.trlock{opacity:.45}.vpick.trlock small{font-weight:600}
+@media (max-width:340px){.trsides{grid-template-columns:1fr}}
+.tradebig{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:min(240px,100%);margin:12px auto 0;min-height:42px;padding:0 16px;border:1.5px solid var(--ember);border-bottom:var(--btn-depth, 3px) solid var(--ember);border-radius:var(--btn-radius, 12px);background:var(--raise, transparent);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tradebig:active{transform:translateY(var(--btn-press, 2px))}.tradebig .navn{position:absolute;top:-8px;right:-8px;margin:0}
+.trico{font-size:1.15em;line-height:1}
+.vmode.m-trade{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:56px}
+.vmode.m-trade .navn{position:absolute;top:8px;right:10px;margin:0}
+.trwin .hbtns{display:block}.trwin .hbtns>.bmain,.trwin .hbtns>.blocked{width:100%}
+
+/* Main: the Trade square makes the left column three tall, so its gaps are smaller (the right one keeps two) */
+.mcol:has(>:nth-child(3)){gap:var(--mcol3-gap, 16px)}

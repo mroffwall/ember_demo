@@ -48,7 +48,8 @@ const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const weight = Object.fromEntries(CFG.odds);
 function fromOdds(odds) { let r = Math.random() * 100; for (const [t, p] of odds) { if (r < p) return pickOne(poolOf(t)); r -= p; } return pickOne(poolOf(odds[odds.length - 1][0])); }
 const boosted = () => { const o = CFG.odds.map(([t, p]) => [t, t === "p" || t >= 3 ? p * CFG.better : p]); o[o.length - 1][1] = 100 - o.slice(0, -1).reduce((a, x) => a + x[1], 0); return o; };
-const add = id => { st.cards[id] = { n:((st.cards[id] || {}).n || 0) + 1, at:Date.now() }; };
+// s = how many copies came from starter packs: those can't be traded (trade.js). Copies from before 2026-12-31 weren't counted, so they can.
+const add = (id, starter) => { const x = st.cards[id] || {}; st.cards[id] = { n:(x.n || 0) + 1, at:Date.now(), ...(x.s || starter ? { s:(x.s || 0) + (starter ? 1 : 0) } : {}) }; };
 // ---- sets: a mini-set or 5-pack of one year, and a mainline case. Complete = one of every casting in it, any version. ----
 let idx = null;
 function sets() {
@@ -112,7 +113,7 @@ function complete(ids) {      // pays each finished set once, however the cards 
   });
 }
 function reveal(ids, name, meta) {
-  UI.pack = ids.map(id => { const fresh = !st.cards[id]; add(id); return { id, fresh }; }); UI.title = name; UI.meta = meta; UI.torn = false; UI.at = 0; UI.dir = []; complete(ids); keep(); render(); ovStack.length = 0; openOverlay("vpack"); $("#ovbox").scrollTop = 0;
+  UI.pack = ids.map(id => { const fresh = !st.cards[id]; add(id, meta && meta.from === "Starter"); return { id, fresh }; }); UI.title = name; UI.meta = meta; UI.torn = false; UI.at = 0; UI.dir = []; complete(ids); keep(); render(); ovStack.length = 0; openOverlay("vpack"); $("#ovbox").scrollTop = 0;
 }
 const packName = p => `${p.from} pack`;
 function openPack() { roll(); const p = st.queue.shift(); if (p) reveal(cardsFor(p), packName(p), p); }
@@ -291,7 +292,7 @@ function home(have) {
       <button class="vmode m-review" data-virt="review">${pic("tile-review") || '<i aria-hidden="true"></i>'}<b>Review</b><small>${left()} waiting</small>${left() ? `<u>${left()}</u>` : ""}</button>
       <button class="vmode m-cards" data-virt="garage">${pic("tile-cards") || '<i aria-hidden="true"></i>'}<b>My cards</b><small>${Object.keys(st.cards).length} collected</small></button>
       ${tile("shop", "Shop", "Boxes and packs", CFG.boxes.filter(x => st.points >= x[1]).length || st.credit >= CFG.smallCost ? "!" : "")}
-      ${tile("sets", "Sets", `${done} of ${featured().length} featured`)}${tile("help", "How it works", "Odds and rules")}</div>
+      ${tile("sets", "Sets", `${done} of ${featured().length} featured`)}${tile("help", "How it works", "Odds and rules")}${window.EMBER_TRADE ? window.EMBER_TRADE.hubBtn("vmode m-trade") : ""}</div>
     ${out() || warned() ? standing() : ""}${st.news[0] ? `<p class="vnews">${st.news[0]}</p>` : ""}${wait || st.owed ? `<p class="muted">${wait ? `${wait} verified ${wait === 1 ? "car is" : "cars are"} waiting for review. ` : ""}${st.owed ? `${st.owed} more ${st.owed === 1 ? "pack comes" : "packs come"} tomorrow.` : ""}</p>` : ""}`;
 }
 function shop() {
@@ -350,7 +351,7 @@ document.addEventListener("click", e => {
   if (a === "recycle") {
     const c = byId[arg], t = tierOf(c); ovStack.length = 0; closeOverlay();
     return askConfirm({ title:"Recycle this card?", text:`<b>${nameOf(c)}</b>: one copy is removed and you get ${CFG.recycle[t]} points.`, ok:"Recycle",
-      run:() => { const x = st.cards[arg]; if (!x) return; if (--x.n < 1) delete st.cards[arg]; st.points += CFG.recycle[t]; keep(); render(); } });
+      run:() => { const x = st.cards[arg]; if (!x) return; if (--x.n < 1) delete st.cards[arg]; else if (x.s > x.n) x.s = x.n; st.points += CFG.recycle[t]; keep(); render(); } });
   }
 }, true);
 setInterval(() => { try { if (sync() && !ov && ["virtual", "main"].includes(state.view)) render(); } catch (e) { console.warn("virtual", e); } }, 5000);
@@ -371,5 +372,7 @@ const badgePage = () => `<div class="seg wide">${[["all", "All"], ["virtual", "V
   <section class="box nbox">${badgesHTML(UI.badges)}<p class="muted">Finish a mini-set, 5-pack, mainline case or part of a year to earn a badge. Virtual badges come from virtual cards, real ones from verified cars and your boards.</p></section>`;
 window.EMBER_VIRTUAL = { state:() => st, keep, face, give:(from, n, better) => st.queue.unshift(pack(from, n, better)), waiting:() => { sync(); return left(); }, CFG, badgesHTML, badgePage,
   owned:() => Object.keys(st.cards).filter(id => byId[id]).sort((a, b) => st.cards[b].at - st.cards[a].at),
-  tile:id => vtile(id, st.cards[id].n > 1 ? `×${st.cards[id].n}` : ""), shown:() => UI.shown, resetShown:() => { UI.shown = 60; } };
+  tile:id => vtile(id, st.cards[id].n > 1 ? `×${st.cards[id].n}` : ""), shown:() => UI.shown, resetShown:() => { UI.shown = 60; },
+  // trade.js: one copy of each card in give leaves (a starter copy is never the one that goes), each card in get arrives as a tradeable copy
+  trade:(give, get) => { give.forEach(id => { const x = st.cards[id]; if (!x) return; if (--x.n < 1) delete st.cards[id]; else if (x.s > x.n) x.s = x.n; }); get.forEach(id => add(id)); complete(get); keep(); } };
 })();

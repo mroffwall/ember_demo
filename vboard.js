@@ -309,7 +309,7 @@ function rBonus() {
   const pool = V().owned().map(id => byId[id]).filter(c => c && Z.bonusFits(c, t, i) && !other.has(c.id)).sort((a, b) => mval(b, t) - mval(a, t));
   const act = c => `data-vb="bsel" data-arg="${esc(c.id)}"`;
   $("#ovbody").innerHTML = `<div class="socpop"><div class="pickhead"><h2>Bonus: ${esc(cat.name)}</h2>${SOC_INFO.btn(`These count on top of your monthly cards. Any card that fits. When this week ends (in ${Z.left(Z.bweekEnd(t, i))}) they're locked in.`)}</div>
-    <div class="handbar">${SOC_PICK.slots(mineIds.map(id => byId[id]), BP(), act, c => V().face(c))}<div class="hbtns"><button class="pill-btn" data-vb="vbbest" ${pool.length ? "" : "disabled"}>Fill with my best</button>${SOC_PICK.go("Done", 'data-vb="bdone"', true)}</div></div>
+    <div class="handbar">${SOC_PICK.slots(mineIds.map(id => byId[id]), BP(), act)}<div class="hbtns"><button class="pill-btn" data-vb="vbbest" ${pool.length ? "" : "disabled"}>Fill with my best</button>${SOC_PICK.go("Done", 'data-vb="bdone"', true)}</div></div>
     ${pool.length ? `<div class="grid vgrid">${pool.slice(0, 120).map(c => { const is = on.has(c.id); return `<button class="vpick pickt" data-info="${esc(c.id)}" data-infokind="virtual" ${act(c)} aria-pressed="${is}" ${is || !full ? "" : 'aria-disabled="true"'}>${V().face(c)}<small>${is ? "✓ Chosen" : `${mval(c, t)} ◆`}</small></button>`; }).join("")}</div>`
       : '<div class="empty">None of your virtual cards fit this week\'s bonus.</div>'}</div>`;
 }
@@ -407,7 +407,7 @@ function rHand(arg) {
   const on = new Set(HS.ids), full = on.size >= it.n;
   const chosen = HS.ids.map(id => byId[id]).filter(Boolean);
   $("#ovbody").innerHTML = `<div class="socpop"><div class="pickhead"><h2>Hand in ${it.n} ${esc(it.name)}</h2>${SOC_INFO.btn("Tap cards to put them in the places, hold one to see its details. Fill for me picks your lowest-diamond cards, so the rare ones stay free. A handed-in card can't be handed in again this season. It isn't worn, and it still counts on every other board.")}</div><p class="pcount">+${it.pts} virtual rank points</p>
-    <div class="handbar">${SOC_PICK.slots(chosen, it.n, c => `data-vb="hsel" data-arg="${esc(c.id)}"`, c => V().face(c))}<div class="hbtns"><button class="pill-btn" data-vb="hfill">Fill for me</button>${SOC_PICK.go(on.size === it.n ? "Hand in" : `Hand in · ${on.size} of ${it.n}`, 'data-vb="hgo"', on.size === it.n)}</div></div>
+    <div class="handbar">${SOC_PICK.slots(chosen, it.n, c => `data-vb="hsel" data-arg="${esc(c.id)}"`)}<div class="hbtns"><button class="pill-btn" data-vb="hfill">Fill for me</button>${SOC_PICK.go(on.size === it.n ? "Hand in" : `Hand in · ${on.size} of ${it.n}`, 'data-vb="hgo"', on.size === it.n)}</div></div>
     <div class="grid vgrid">${pool.slice(0, 120).map(c => `<button class="vpick pickt" data-info="${esc(c.id)}" data-infokind="virtual" data-vb="hsel" data-arg="${esc(c.id)}" aria-pressed="${on.has(c.id)}" ${on.has(c.id) || !full ? "" : 'aria-disabled="true"'}>${V().face(c)}<small>${on.has(c.id) ? "✓ Chosen" : `${c.dia} ◆`}</small></button>`).join("")}</div></div>`;
 }
 function rLife() {
@@ -471,5 +471,14 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { if (e.target.matches("[data-vbauto]")) { st().lad.auto = e.target.checked; V().keep(); } });
 const E = window.EMBER_SOCIAL = window.EMBER_SOCIAL || { views:{}, overlays:{} };
 Object.assign(E.overlays, { vqpick:rQPick, vboosts:rVBoosts, vlife:rLife, vhand:rHand, vintro:rIntro, vladder:rLadder, vlist:rAll, ventry:rEntry, vchoose:rChoose, vtime:rTimeline, vpoints:rPoints, vbonus:rBonus });
-window.EMBER_VBOARD = { rew, lad:() => st().lad, banner, page, settle, settleChal, settleSeason, endSeason, place:() => { const r = board("week").find(x => x.me); return r.total ? nth(r.place) : ""; } };
+// trade.js: cards you can't trade until the season resets, with the reason. Only cards you chose count; random fills don't.
+function inUse() {
+  const s = st(), t = SS().now(), out = {};
+  ["week", "month"].forEach(k => ((s.picks || {})[boardKey(k, t)] || []).forEach(id => { out[id] = "On a board"; }));
+  (vbstore()[vbkey(t)] || []).forEach(ids => (ids || []).forEach(id => { out[id] = "Bonus card"; }));
+  (vquest().ids || []).forEach(id => { out[id] = "In the season quest"; });
+  Object.keys(handed()).forEach(id => { out[id] = "Handed in"; });
+  return out;
+}
+window.EMBER_VBOARD = { inUse, rew, lad:() => st().lad, banner, page, settle, settleChal, settleSeason, endSeason, place:() => { const r = board("week").find(x => x.me); return r.total ? nth(r.place) : ""; } };
 })();

@@ -66,7 +66,7 @@ function rSocial() {
     <input id="socQ" class="socq" type="search" placeholder="Search friends, teams or communities" aria-label="Search friends, teams or communities" value="${esc(UI.q)}" autocomplete="off">
     <div id="socRes">${searchRes()}</div>
     <div class="socgrid">
-      <div class="soccol">${window.SOC_TEAMS.myTeamBox()}
+      <div class="soccol">${window.EMBER_TRADE ? window.EMBER_TRADE.socialBox() : ""}${window.SOC_TEAMS.myTeamBox()}
       <section class="socbox b-groups"><h3>My communities${SOC_INFO.btn("Share cars and chat. Communities have no ranks.")}</h3>
         ${mine.length ? mine.map(id => { const g = X.grp(id), n = X.myCol().g.filter(c => X.qualifies(c, g)).length;
           return `<div class="sgw"><button class="sg" data-soc="group" data-id="${id}"><span class="sgt">${gLogo(g)}<b>${esc(g.name)}</b>${X.pinned(id) ? '<span class="tag pin">Featured</span>' : ""}${roleChip(X.myRole(id))}${gStatus(id)}</span>
@@ -199,7 +199,7 @@ function rMember(arg) {
     <div class="pills">${tabs.map(([k2, t, n]) => `<button class="pill-btn" data-soc="mtab" data-id="${k2}" aria-pressed="${UI.mtab === k2}">${esc(t)} ${n}</button>`).join("")}</div>
     ${list.length > 1 ? msortMenu() : ""}
     <div class="grid">${UI.mtab === "w" || !list.length ? grid(list.slice(0, shown(k)), "Nothing here yet.") : list.slice(0, shown(k)).map(c => `<div class="tile ssntile">${cardHTML(c)}${window.SOC_SEASON.proofBtn(pid, pid, "", c)}</div>`).join("")}</div>${more(list.length, shown(k), k)}
-    ${pid === "me" ? "" : `<div class="dact">${isDemoFriend ? (isF ? `<button class="pill-btn" data-soc="unfriend" data-id="${pid}">Remove friend</button>` : `<button class="pill-btn primary" data-soc="addf" data-id="${pid}">Add friend</button>`) : ""}<button class="pill-btn" data-soc="report" data-id="person:${pid}">Report</button></div>`}</div>`;
+    ${pid === "me" ? "" : `<div class="dact">${isDemoFriend ? (isF ? `<button class="pill-btn" data-soc="unfriend" data-id="${pid}">Remove friend</button>` : `<button class="pill-btn primary" data-soc="addf" data-id="${pid}">Add friend</button>`) : ""}${window.EMBER_TRADE ? window.EMBER_TRADE.profileBtn(pid) : ""}<button class="pill-btn" data-soc="report" data-id="person:${pid}">Report</button></div>`}</div>`;
 }
 // ---- showcase picker: leaders pick up to SHOWCASE_MAX cars from the group collection ----
 function rShowPick(gid) {

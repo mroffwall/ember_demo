@@ -1,4 +1,4 @@
-:root{
+:root{--mcol3-gap:16px;--card-min:140px;
   --bg:#181614; --panel:#1f1c1a; --raise:#272320; --line:#3b3631; --ink:#ebe4dc; --mute:#a0958a;
   --ember:#e5803c; --ok:#8fbf8a;
   --r-mainline:#8d857d; --r-th:#6fb3b0; --r-sth:#d6b24a; --r-silver:#c3cad1; --r-premium:#7f9be0; --r-chase:#e5573c;
@@ -224,6 +224,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* card size matches the shelf rows (148px) so a narrow window looks like a phone */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,148px));justify-content:space-between;gap:18px}
 .tile{display:flex;flex-direction:column;gap:8px}
+/* Catalog and garage: columns share the leftover width, so cards grow to fill the row (cards scale with their column) instead of leaving a gap.
+   --card-min = the smallest a card gets before a column is dropped (dev editor: Cards). */
+#catGrid,#colGrid{grid-template-columns:repeat(auto-fill,minmax(min(var(--card-min),100%),1fr))}
 .tact{display:flex;gap:6px}
 .tact button{flex:1;background:none;border:1px solid var(--line);border-radius:99px;padding:4px 0;font-size:.75rem;color:var(--mute)}
 .tact button[aria-pressed=true]{border-color:var(--ember);color:var(--ink);background:color-mix(in srgb,var(--ember) 12%,transparent)}
@@ -635,6 +638,10 @@ input[type=number]{-moz-appearance:textfield}
 #priceSum .seg{margin:12px 0 0}.socq{min-height:42px}
 .filters.nform{grid-template-columns:repeat(2,minmax(0,1fr))!important}.nform>[data-nf=make]:has(+.yrs){grid-column:1/-1}
 @media (max-width:560px){.pager [data-pg="5"],.pager [data-pg="-5"]{display:none}}
+/* small phones (360 and under): the page row stays on one line, so the » button doesn't drop to a second line */
+/* the smallest phones (320): the five garage tabs fit without cutting "Badges" */
+@media (max-width:340px){#catGrid,#colGrid{--card-min:118px;gap:12px}.pstrip{flex-wrap:wrap;gap:8px 12px}.pstrip .psv{flex-basis:100%}}
+@media (max-width:380px){.pager{gap:4px}.pager .pill-btn{min-width:34px;padding-left:8px;padding-right:8px}.pager .pw{display:none}.pnum{padding:0 2px;gap:4px}.pjump{width:52px}}
 
 /* "Loose or carded?" next to the Garage button */
 .kindpop{position:fixed;z-index:40;padding:12px;border:1px solid var(--ember);border-radius:12px;background:var(--panel);box-shadow:0 10px 30px var(--k-other-0000008c, rgba(0,0,0,.55));text-align:center}.kindpop b{display:block;margin-bottom:9px;font-size:.88rem}.kindpop .seg button{min-width:86px;min-height:42px;color:var(--ink)}

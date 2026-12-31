@@ -1,5 +1,5 @@
 /* Ember theme. Written by the dev editor (project_ember/dev_editor). Change it there, not here: the editor rewrites this file on Save. */
-/* EDITOR-STATE {"vars":{},"js":{},"rules":[{"sel":"#ovbox","props":{"font-weight":"500"}},{"sel":"#ovbody .socpop .grid","props":{"padding":"12px"}},{"sel":"#colGrid","props":{"margin":"12px"}},{"sel":".top .brand","props":{"translate":"26px 0px"}}],"sizes":{"small":{"vars":{},"rules":[]},"phone":{"vars":{},"rules":[{"sel":".mainrow .mstage .card","props":{"translate":"0px 14px","scale":"0.94"}}]},"tablet":{"vars":{},"rules":[]}},"text":{"Join every season by itself":"Auto join every season","Join every Solo season":"Auto join every Solo season","Join every Virtual season":"Auto join every Virtual season",". Photos shown during development are the wiki's and are not part of this app.":"","164custom.com":"",". Mainline case letters from":""}} */
+/* EDITOR-STATE {"vars":{},"js":{"heat.seconds.5":0.8,"heat.seconds.4":0.85,"heat.seconds.3":0.9,"heat.seconds.2":0.95},"rules":[{"sel":"#ovbox","props":{"font-weight":"500"}},{"sel":"#ovbody .socpop .grid","props":{"padding":"12px"}},{"sel":"#colGrid","props":{"margin":"12px"}},{"sel":".top .brand","props":{"translate":"26px 0px"}}],"sizes":{"small":{"vars":{},"rules":[]},"phone":{"vars":{},"rules":[{"sel":".mainrow .mstage .card","props":{"translate":"0px 14px","scale":"0.94"}},{"sel":"#catGrid","props":{"gap":"22px"}},{"sel":"#colGrid","props":{"gap":"18px"}}]},"tablet":{"vars":{},"rules":[]},"folded":{"vars":{},"rules":[{"sel":"#catGrid","props":{"border-radius":"0px","border-width":"0px","margin":"30px","gap":"30px","padding":"16px"}}]},"unfolded":{"vars":{},"rules":[{"sel":"#catGrid","props":{"border-radius":"0px","border-width":"0px","margin":"30px","gap":"30px","padding":"22px"}}]},"m:galaxy-fold7":{"vars":{},"rules":[]}},"text":{"Join every season by itself":"Auto join every season","Join every Solo season":"Auto join every Solo season","Join every Virtual season":"Auto join every Virtual season",". Photos shown during development are the wiki's and are not part of this app.":"","164custom.com":"",". Mainline case letters from":""}} */
 #ovbox{font-weight:500 !important}
 #ovbody .socpop .grid{padding:12px !important}
 #colGrid{margin:12px !important}
@@ -7,4 +7,14 @@
 /* only on phones */
 @media (min-width:375px) and (max-width:767.98px){
   .mainrow .mstage .card{translate:0px 14px !important;scale:0.94 !important}
+  #catGrid{gap:22px !important}
+  #colGrid{gap:18px !important}
+}
+/* only on folded phones */
+@media (max-width:599.98px) and (min-aspect-ratio:2/3){
+  #catGrid{border-radius:0px !important;border-width:0px !important;margin:30px !important;gap:30px !important;padding:16px !important}
+}
+/* only on open folds */
+@media (min-width:600px) and (max-width:767.98px) and (min-aspect-ratio:2/3), (min-width:768px) and (max-width:999.98px) and (min-aspect-ratio:10/13){
+  #catGrid{border-radius:0px !important;border-width:0px !important;margin:30px !important;gap:30px !important;padding:22px !important}
 }
