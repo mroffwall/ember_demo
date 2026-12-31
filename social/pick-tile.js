@@ -83,12 +83,13 @@ addEventListener("click", e => {
   const r = b.getBoundingClientRect(), w = Math.min(300, innerWidth - 24), x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
   Object.assign(bub.style, { width:w + "px", left:x + "px", top:Math.min(innerHeight - bub.offsetHeight - 12, r.bottom + 8) + "px" });
   bub.style.setProperty("--ax", (r.left + r.width / 2 - x) + "px");
-  open = bub; openY = scrollY;
+  open = bub; openY = sy();
 }, true);
 // Close when the page really moves, not on the small shifts Safari makes while cards load (those used to close it at once).
 let openY = 0;
+const sy = () => document.documentElement.classList.contains("innerscroll") ? document.body.scrollTop : scrollY;      // phones: the body is what scrolls
 addEventListener("scroll", e => { if (!open) return; const t = e.target, b = open._from;
-  if (t === document || t === document.documentElement || t === document.scrollingElement) { if (Math.abs(scrollY - openY) > 40) close(); }
+  if (t === document || t === document.documentElement || t === document.scrollingElement || t === document.body) { if (Math.abs(sy() - openY) > 40) close(); }
   else if (t.contains && t.contains(b) && t.id === "ovbox") close(); }, true);
 })();
 
