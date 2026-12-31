@@ -94,18 +94,23 @@ window.EMBER_DEMO = (function () {
     members:[ { id:"offwall", role:"leader", pinned:true, days:120 }, { id:"dev", role:"co", pinned:false, days:110 }, { id:"maya", role:"member", pinned:false, days:80 }, { id:"euro_elle", role:"member", pinned:false, days:45 } ] });
   data.ACHIEVEMENTS = data.ACHIEVEMENTS || [];
   document.documentElement.classList.add("demo");
-  // Updates: when the site has a newer build (version.json, written by make_demo.py), ask whether to load it. Saved cars and progress stay.
-  // Checked a few seconds after opening and each time they come back to the app. A "Cancel" waits until that build's next check.
+  // Updates: when the site has a newer build (version.json, written by make_demo.py), load it. Saved cars and progress stay.
+  // Right after opening: straight away, with no question (nothing can be lost yet). Coming back to the app later: ask with "Update ready".
+  // Browsers may keep the old page for up to 10 minutes (GitHub Pages), so the new one is loaded as index.html?u=<build>, a new address.
   (function () {
     const mine = window.EMBER_BUILD; let asked = ""; if (!mine) return;
-    async function check() {
+    async function check(opening) {
       try { const r = await fetch("./version.json?t=" + Date.now(), { cache:"no-store" }); if (!r.ok) return; const v = (await r.json()).v;
-        if (!v || v === mine || v === asked || typeof askConfirm !== "function") return; asked = v;
-        askConfirm({ safe:true, ok:"Update", title:"Update ready", text:"A new version of the demo is ready. Your cars and progress stay.", run:() => location.replace("./index.html?u=" + v) });
+        if (!v || v === mine || v === asked) return;
+        const go = () => location.replace("./index.html?u=" + v);
+        if (opening && new URLSearchParams(location.search).get("u") !== v) return go();      // not twice in a row, if the site is still sending the old page
+        if (typeof askConfirm !== "function") return; asked = v;
+        askConfirm({ safe:true, ok:"Update", title:"Update ready", text:"A new version of the demo is ready. Your cars and progress stay.", run:go });
       } catch (e) {}
     }
-    addEventListener("load", () => setTimeout(check, 4000));
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { asked = ""; check(); } });
+    check(true);
+    addEventListener("load", () => setTimeout(() => check(false), 4000));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { asked = ""; check(false); } });
   })();
   return D;
 })();
