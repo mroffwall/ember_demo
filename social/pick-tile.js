@@ -127,13 +127,15 @@ addEventListener("change", e => { const id = e.target.dataset && e.target.datase
 // event fires as before), so nothing else in the app has to know. data-notype on a select keeps the normal menu.
 (function () {
 const TYPE_MIN = 2, SEARCH_MIN = 12;      // every dropdown opens the same sheet; the type box shows from SEARCH_MIN options
-let sheet = null, src = null, touch = null, at = 0;
+let sheet = null, src = null, touch = null, at = 0, lastTouch = 0;
+const coarse = () => matchMedia("(hover:none) and (pointer:coarse)").matches;
 // Phones and tablets: the phone's own dropdown must never open under the sheet, so a touch never reaches the <select> itself (pointer-events:none).
 // The touch lands on what's behind it, and selAt() finds the dropdown under the finger. data-notype dropdowns keep the phone's menu.
 const touchCSS = document.createElement("style"); touchCSS.textContent = "@media (hover:none) and (pointer:coarse){select:not([multiple]):not([data-notype]){pointer-events:none}}"; document.head.appendChild(touchCSS);
 const selAt = (x, y, under) => [...document.querySelectorAll("select")].reverse().find(s => { if (!long(s) || !under.contains(s)) return false; const r = s.getBoundingClientRect(); return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
 const long = el => el && el.tagName === "SELECT" && !el.multiple && !el.disabled && el.dataset.notype == null && el.options.length >= TYPE_MIN;
-const close = () => { if (sheet) { sheet.remove(); sheet = null; } if (src) { const s = src; src = null; try { s.focus({ preventScroll:true }); } catch (e) {} } };
+// Closing gives the focus back to the dropdown for keyboards, but never right after a touch: on iPhones that opens the phone's own menu.
+const close = () => { if (sheet) { sheet.remove(); sheet = null; } if (src) { const s = src; src = null; if (Date.now() - lastTouch > 1500 && !coarse()) try { s.focus({ preventScroll:true }); } catch (e) {} } };
 function nameOf(sel) {
   if (sel.getAttribute("aria-label")) return sel.getAttribute("aria-label");
   const l = sel.closest("label") || (sel.id && document.querySelector(`label[for="${sel.id}"]`)); if (l) return (l.firstChild && l.firstChild.textContent || l.textContent).trim();
@@ -164,7 +166,9 @@ addEventListener("click", e => {
   if (sheet && Date.now() - at <= 400 && !sheet.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 addEventListener("mousedown", e => { const s = e.target.closest && e.target.closest("select"); if (!long(s) || e.button) return; e.preventDefault(); open(s); }, true);
-addEventListener("touchstart", e => { const p = e.touches[0], s = (e.target.closest && e.target.closest("select")) || (e.target.nodeType === 1 && selAt(p.clientX, p.clientY, e.target)); touch = long(s) ? { s, x:p.clientX, y:p.clientY } : null; }, { capture:true, passive:true });
+// If the phone still puts the focus on a dropdown after a touch, take it away at once (that closes its own menu) and show the sheet instead.
+addEventListener("focusin", e => { const s = e.target; if (!long(s) || !coarse() || Date.now() - lastTouch > 1500) return; s.blur(); if (!sheet) open(s); }, true);
+addEventListener("touchstart", e => { lastTouch = Date.now(); const p = e.touches[0], s = (e.target.closest && e.target.closest("select")) || (e.target.nodeType === 1 && selAt(p.clientX, p.clientY, e.target)); touch = long(s) ? { s, x:p.clientX, y:p.clientY } : null; }, { capture:true, passive:true });
 addEventListener("touchend", e => { if (!touch) return; const t = e.changedTouches[0], s = touch.s; const moved = Math.hypot(t.clientX - touch.x, t.clientY - touch.y) > 10; touch = null; if (moved) return; e.preventDefault(); open(s); }, { capture:true, passive:false });
 addEventListener("keydown", e => { if (sheet && e.key === "Escape") close(); });
 })();

@@ -124,7 +124,9 @@ document.addEventListener("click", e => {
   const a = m.dataset.prof, id = m.dataset.id;
   switch (a) {
     case "open": return openOverlay("profile");
-    case "tip": m.classList.toggle("tipped"); return;
+    case "tip": { m.classList.toggle("tipped"); const t = m.querySelector(".pbtip"); if (!t) return; t.style.translate = "";      // keep the bubble inside the screen
+      if (m.classList.contains("tipped")) { const r = t.getBoundingClientRect(), pad = 8, dx = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0; if (dx) t.style.translate = `${Math.round(dx)}px 0`; }
+      return; }
     case "badge": if (id !== undefined) slot = +id; else slot = Math.max(0, slots2().indexOf("")); U.stackHere(); return openOverlay("badgepick");
     case "badgeset": { const p = slots2(); if (id) p.forEach((x, i) => { if (x === id) p[i] = ""; }); p[slot] = id; } store(); render(); return closeOverlay();
     case "settings": return openOverlay("settings");
