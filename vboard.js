@@ -11,7 +11,9 @@ const CFG = {
 };
 const KIND = { week:"Weekly Board", month:"Monthly Board", chal:"Challenge board", three:"Just for you", global:"Season board", quest:"Season quest", life:"Life used" };
 const BOTS = ["PackRat", "FoilFinn", "DrawDana", "ShinyShay", "MintMoss", "CardJo", "PullPia", "RollRay", "SleeveSam", "HoloHank", "TopDeckTy", "BinderBea", "SetSeeker", "LuckyLu", "RarityRex", "WrapperWren", "SwapSid", "DeckDax", "CornerCato", "VaultVi"];
-const st = () => { const S = V().state(); if (!S.vb) { S.vb = { lad:SS().ladder(), since:SS().now(), log:{}, picks:{}, results:[], peak:0, seed:1 + Math.floor(Math.random() * 1e9) }; V().keep(); } if (S.vb.lad.boost === undefined) S.vb.lad.boost = SS().CFG.boostWins; return S.vb; };
+const st = () => { const S = V().state(); if (!S.vb) { S.vb = { lad:Object.assign(SS().ladder(), window.EMBER_DEMO && window.EMBER_DEMO.vsolo || {}), since:SS().now(), log:{}, picks:{}, results:[], peak:0, seed:1 + Math.floor(Math.random() * 1e9) }; const D = window.EMBER_DEMO, L = D && D.last;
+    if (L) S.vb.rew = { from:"last season", place:L.place, boosts:L.boosts, by:L.by, until:D.start + L.weeks * D.weekDays * DAY, lives:L.lives, firstBy:1, firstUntil:0, on:{}, used:{} };      // demo: the same quest reward as the real side
+    V().keep(); } if (S.vb.lad.boost === undefined) S.vb.lad.boost = SS().CFG.boostWins; return S.vb; };
 const R = () => SS().CFG.ranks;
 const chIndex = () => R().findIndex(x => x.season);
 const r2 = v => Math.round(v * 100) / 100;

@@ -215,6 +215,11 @@ let coll = null;
 try { coll = JSON.parse(localStorage.getItem(COL_KEY)); } catch (e) {}
 if (!coll || !Array.isArray(coll.garages) || !coll.garages.length) coll = { v:2, active:"g1", ...(coll && !Array.isArray(coll) ? coll : {}), garages:[{ id:"g1", name:"My Garage", items:{} }] };
 coll.garages.forEach((g, i) => { if (!g.items) g.items = {}; if (!g.id) g.id = "g" + (i + 1); });
+// DEMO: the first time the app opens, demo.js's mainCar is the car on Main, and its wishlist cars (and the main car) are on the wishlist.
+(function () { const D = window.EMBER_DEMO; let first = false; try { first = !localStorage.getItem(KEY); } catch (e) {}
+  if (!D || !first) return; const g = coll.garages[0], t = Date.now();
+  [...(D.wishlist || []), D.mainCar].forEach((id, i) => { if (id && byId[id] && !g.items[id]) g.items[id] = { status:"wishlist", verified:false, added:t - i }; });
+  if (byId[D.mainCar]) state.mainId = D.mainCar; })();
 CATALOG.forEach(c => { if (c.casting === "Good Humor Truck") c.search += " quick bite"; });      // the name printed on its newer cards
 // Your own photographed cars (my-cars.js): their photo replaces the wiki's, and each batch joins your garage once, as verified.
 const MY = window.EMBER_MY_CARS || { ids:[] }, myPhoto = {}, myLoose = new Set();

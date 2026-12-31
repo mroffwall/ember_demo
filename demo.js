@@ -1,6 +1,6 @@
 // Project Ember: DEMO BUILD ONLY. make_demo.py adds this file to the copy that friends get; your own app never loads it.
 // Everything runs twice as fast, in a season that starts the first time they open the app, the made-up players, and Mr_Offwall (your cars).
-// Demo v2 (2026-12-31): they start on a Mercedes team (Silver Arrows, Silver rank halfway to Gold) and in a German car community (Autobahn Club),
+// Demo v2 (2026-12-31): they start on a Mercedes team (Benz NA, Silver rank halfway to Gold) and in a German car community (Autobahn Club),
 // both with Mr_Offwall, at Bronze with 175 Solo points, with last season's 150th place quest reward, 7 starter packs and news alerts set.
 window.EMBER_DEMO = (function () {
   const DAY = 864e5;
@@ -43,11 +43,14 @@ window.EMBER_DEMO = (function () {
     // Last season: 150th of 1,000 in the season quest. That's the 101-250 band in quests.js (CFG.rewards): 4 boosts of ×1.25 for 3 weeks, no lives.
     last:{ place:150, boosts:4, by:1.25, weeks:3, lives:0 },
     solo:{ pts:175 },      // Bronze (Silver starts at 250)
+    vsolo:{ pts:175 },     // the virtual season too: Bronze
     team:{ pts:338 },      // Silver, halfway to Gold (team points: Silver 175, Gold 500)
     starterPacks:7,
+    mainCar:"r-277bb4c36a",      // first car on Main: Mercedes-Benz 500 E, Car Culture Canyon Warriors chase HKC57 (black, 0/5)
+    wishlist:["r-277bb4c36a", "r-c77692c90e"],      // the 500 E chase and the CLK-GTR (Boulevard premium JDJ27, Metalflake Silver)
     myTeam:"benz",
     teams:{
-      benz:{ name:"Silver Arrows", logo:10, join:"request", blurb:"Mercedes-Benz fans. In the rankings, anything goes.", rule:{ makes:["Mercedes-Benz"] }, leader:"offwall", people:["offwall", "dev", "maya", "kai", "rosa", "theo"] },
+      benz:{ name:"Benz NA", logo:10, join:"request", blurb:"Mercedes-Benz fans. In the rankings, anything goes.", rule:{ makes:["Mercedes-Benz"] }, leader:"offwall", people:["offwall", "dev", "maya", "kai", "rosa", "theo"] },
       pit:{ name:"Pit Crew", logo:7, join:"request", blurb:"Friends chasing rank together.", rule:{}, leader:"nia", people:["nia", "omar", "bea", "luca", "priya", "finn"] },
       rats:{ name:"Track Rats", logo:13, join:"open", blurb:"Our collection is track cars only. In the rankings, anything goes.", rule:{ bodies:["Race car"] }, leader:"sth_sam", people:["ivy", "redline_ron", "jdm_jun", "muscle_mo", "sth_sam", "euro_elle", "pegs_pat"] }
     },
